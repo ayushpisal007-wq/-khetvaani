@@ -1,0 +1,271 @@
+{
+  "_comment": "Keyword lists per language for the deterministic land/money parser (PRD section 10). Edit this file to add vocabulary — never hardcode words in landParser.js.",
+  "clause_delimiters": [
+    ".",
+    "।",
+    ",",
+    " and ",
+    " with ",
+    " और ",
+    " तथा ",
+    " आणि ",
+    " व ",
+    ";"
+  ],
+  "units": {
+    "acre": {
+      "to_acres": 1,
+      "words": [
+        "acre",
+        "acres",
+        "एकड़",
+        "एकड",
+        "एकर"
+      ]
+    },
+    "hectare": {
+      "to_acres": 2.47,
+      "words": [
+        "hectare",
+        "hectares",
+        "हेक्टेयर",
+        "हेक्टर"
+      ]
+    },
+    "guntha": {
+      "to_acres": 0.025,
+      "words": [
+        "guntha",
+        "gunthas",
+        "गुंठा",
+        "गुंठे"
+      ]
+    }
+  },
+  "tenure": {
+    "own": [
+      "own",
+      "owned",
+      "mine",
+      "अपनी",
+      "खुद की",
+      "मेरी",
+      "स्वतःची",
+      "स्वतःचा",
+      "माझी",
+      "माझा"
+    ],
+    "rented": [
+      "rented",
+      "rent",
+      "lease",
+      "leased",
+      "sharecrop",
+      "sharecropped",
+      "किराए",
+      "किराया",
+      "किराये",
+      "भाड़े",
+      "बटाई",
+      "बटाईदार",
+      "भाड्याने",
+      "भाड्याची",
+      "भाडे",
+      "खंडाने",
+      "बटाईने"
+    ]
+  },
+  "moneylender_words": [
+    "moneylender",
+    "money lender",
+    "साहूकार",
+    "सावकार"
+  ],
+  "crop_words": {
+    "soybean": [
+      "soybean",
+      "soyabean",
+      "soya",
+      "सोयाबीन"
+    ],
+    "cotton": [
+      "cotton",
+      "कपास",
+      "कापूस"
+    ],
+    "wheat": [
+      "wheat",
+      "गेहूं",
+      "गेहूँ",
+      "गहू"
+    ],
+    "rice": [
+      "rice",
+      "paddy",
+      "धान",
+      "भात"
+    ],
+    "sugarcane": [
+      "sugarcane",
+      "sugar cane",
+      "गन्ना",
+      "ऊस"
+    ],
+    "onion": [
+      "onion",
+      "प्याज",
+      "कांदा"
+    ],
+    "tur": [
+      "tur",
+      "arhar",
+      "toor",
+      "तूर",
+      "अरहर"
+    ],
+    "gram": [
+      "gram",
+      "chana",
+      "चना",
+      "हरभरा"
+    ],
+    "maize": [
+      "maize",
+      "corn",
+      "मक्का",
+      "मका"
+    ]
+  },
+  "money_multipliers": {
+    "lakh": {
+      "multiplier": 100000,
+      "words": [
+        "lakh",
+        "lac",
+        "लाख"
+      ]
+    },
+    "thousand": {
+      "multiplier": 1000,
+      "words": [
+        "thousand",
+        "k",
+        "हज़ार",
+        "हजार"
+      ]
+    }
+  },
+  "devanagari_digits": {
+    "०": "0",
+    "१": "1",
+    "२": "2",
+    "३": "3",
+    "४": "4",
+    "५": "5",
+    "६": "6",
+    "७": "7",
+    "८": "8",
+    "९": "9"
+  },
+  "number_words": {
+    "_comment": "Spoken number words -> numbers. Speech-to-text often writes 'two acres' / 'दो एकड़' instead of digits. Matched as whole words only, longest phrase first; English tens+units ('twenty five') are combined by the parser.",
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+    "hundred": 100,
+    "half": 0.5,
+    "a half": 0.5,
+    "one and a half": 1.5,
+    "two and a half": 2.5,
+    "three and a half": 3.5,
+    "four and a half": 4.5,
+    "five and a half": 5.5,
+    "a lakh": 100000,
+    "एक": 1,
+    "दो": 2,
+    "तीन": 3,
+    "चार": 4,
+    "पांच": 5,
+    "पाँच": 5,
+    "छह": 6,
+    "छः": 6,
+    "सात": 7,
+    "आठ": 8,
+    "नौ": 9,
+    "दस": 10,
+    "ग्यारह": 11,
+    "बारह": 12,
+    "तेरह": 13,
+    "चौदह": 14,
+    "पंद्रह": 15,
+    "सोलह": 16,
+    "सत्रह": 17,
+    "अठारह": 18,
+    "उन्नीस": 19,
+    "बीस": 20,
+    "पच्चीस": 25,
+    "तीस": 30,
+    "चालीस": 40,
+    "पचास": 50,
+    "साठ": 60,
+    "सत्तर": 70,
+    "अस्सी": 80,
+    "नब्बे": 90,
+    "सौ": 100,
+    "आधा": 0.5,
+    "आधी": 0.5,
+    "डेढ़": 1.5,
+    "डेढ": 1.5,
+    "ढाई": 2.5,
+    "दोन": 2,
+    "पाच": 5,
+    "सहा": 6,
+    "नऊ": 9,
+    "दहा": 10,
+    "अकरा": 11,
+    "बारा": 12,
+    "तेरा": 13,
+    "चौदा": 14,
+    "पंधरा": 15,
+    "सोळा": 16,
+    "सतरा": 17,
+    "अठरा": 18,
+    "एकोणीस": 19,
+    "वीस": 20,
+    "पंचवीस": 25,
+    "चाळीस": 40,
+    "पन्नास": 50,
+    "ऐंशी": 80,
+    "नव्वद": 90,
+    "शंभर": 100,
+    "अर्धा": 0.5,
+    "अर्धी": 0.5,
+    "दीड": 1.5,
+    "अडीच": 2.5
+  }
+}

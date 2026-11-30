@@ -1,0 +1,107 @@
+{
+  "_comment": "Per-crop nutrient needs (kg/acre) and PMFBY premium group, transcribed from PRD section 9.3. Must be validated by an agronomist or local KVK before launch — flagged in PHASES.md.",
+  "version": "1.0.0",
+  "verified_on": "2026-11-29",
+  "default_crop": "soybean",
+  "crops": {
+    "soybean": {
+      "label": {
+        "en": "Soybean",
+        "hi": "सोयाबीन",
+        "mr": "सोयाबीन"
+      },
+      "premium_group": "kharif_food_oilseed",
+      "N": 12,
+      "P2O5": 24,
+      "K2O": 12
+    },
+    "cotton": {
+      "label": {
+        "en": "Cotton",
+        "hi": "कपास",
+        "mr": "कापूस"
+      },
+      "premium_group": "commercial_horticultural",
+      "N": 48,
+      "P2O5": 24,
+      "K2O": 24
+    },
+    "wheat": {
+      "label": {
+        "en": "Wheat",
+        "hi": "गेहूं",
+        "mr": "गहू"
+      },
+      "premium_group": "rabi",
+      "N": 48,
+      "P2O5": 24,
+      "K2O": 16
+    },
+    "rice": {
+      "label": {
+        "en": "Rice",
+        "hi": "धान",
+        "mr": "भात"
+      },
+      "premium_group": "kharif_food_oilseed",
+      "N": 40,
+      "P2O5": 20,
+      "K2O": 20
+    },
+    "sugarcane": {
+      "label": {
+        "en": "Sugarcane",
+        "hi": "गन्ना",
+        "mr": "ऊस"
+      },
+      "premium_group": "commercial_horticultural",
+      "N": 100,
+      "P2O5": 46,
+      "K2O": 46
+    },
+    "onion": {
+      "label": {
+        "en": "Onion",
+        "hi": "प्याज",
+        "mr": "कांदा"
+      },
+      "premium_group": "commercial_horticultural",
+      "N": 40,
+      "P2O5": 20,
+      "K2O": 20
+    },
+    "tur": {
+      "label": {
+        "en": "Tur (arhar)",
+        "hi": "तूर (अरहर)",
+        "mr": "तूर"
+      },
+      "premium_group": "kharif_food_oilseed",
+      "N": 10,
+      "P2O5": 20,
+      "K2O": 0
+    },
+    "gram": {
+      "label": {
+        "en": "Gram (chana)",
+        "hi": "चना",
+        "mr": "हरभरा"
+      },
+      "premium_group": "rabi",
+      "N": 10,
+      "P2O5": 20,
+      "K2O": 10
+    },
+    "maize": {
+      "label": {
+        "en": "Maize",
+        "hi": "मक्का",
+        "mr": "मका"
+      },
+      "premium_group": "kharif_food_oilseed",
+      "N": 48,
+      "P2O5": 24,
+      "K2O": 16
+    }
+  }
+}

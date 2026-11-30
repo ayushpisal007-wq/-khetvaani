@@ -1,0 +1,10 @@
+{
+  "name": "khetvaani-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KhetVaani frontend — plain JS PWA, no build step, no framework.",
+  "scripts": {
+    "test": "node ../test/goldenScenario.test.mjs"
+  }
+}

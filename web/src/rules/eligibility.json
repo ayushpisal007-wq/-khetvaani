@@ -1,0 +1,86 @@
+{
+  "_comment": "Versioned eligibility rules, transcribed from KhetVaani PRD section 9.1. Every record carries verified_on and a source so a human can re-check it before launch. No LLM touches this file or its evaluation at runtime.",
+  "version": "1.0.0",
+  "verified_on": "2026-11-29",
+  "schemes": [
+    {
+      "id": "kcc",
+      "name": { "en": "Kisan Credit Card (KCC)", "hi": "किसान क्रेडिट कार्ड (KCC)" },
+      "eligible_when": {
+        "rule": "total_land_acres_gt_zero",
+        "notes": "Owned or rented; tenant farmers are covered."
+      },
+      "benefit": {
+        "en": "Crop loan up to ₹5 lakh; about 4% effective interest if repaid on time (7% lending rate less 3% prompt-repayment incentive); Aadhaar e-KYC mandatory.",
+        "hi": "5 लाख रुपये तक फसल ऋण; समय पर चुकाने पर लगभग 4% प्रभावी ब्याज (7% दर में से 3% समय-पूर्व छूट); आधार ई-केवाईसी अनिवार्य।"
+      },
+      "max_loan": 500000,
+      "effective_interest_rate": 0.04,
+      "lending_rate": 0.07,
+      "prompt_repayment_incentive": 0.03,
+      "basis": "RBI circular on the Modified Interest Subvention Scheme 2025-26; RBI KCC Directions 2026 (apply to loans sanctioned from 1 Jan 2027); PIB KCC explainer, March 2026",
+      "official_document": {
+        "title": "RBI KCC Directions, 2026",
+        "url": "https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=13522"
+      },
+      "ineligible_reason": {
+        "en": "No land recorded against your profile yet.",
+        "hi": "आपकी प्रोफ़ाइल में अभी तक कोई भूमि दर्ज नहीं है।"
+      }
+    },
+    {
+      "id": "pmfby",
+      "name": { "en": "Crop Insurance (PMFBY)", "hi": "फसल बीमा (PMFBY)" },
+      "eligible_when": {
+        "rule": "total_land_acres_gt_zero"
+      },
+      "benefit": {
+        "en": "Farmer premium: 2% for kharif food and oilseed crops, 1.5% for rabi crops, 5% for commercial and horticultural crops (cotton, sugarcane and onion in v1).",
+        "hi": "किसान प्रीमियम: खरीफ अनाज/तिलहन फसलों के लिए 2%, रबी फसलों के लिए 1.5%, व्यावसायिक/बागवानी फसलों (कपास, गन्ना, प्याज) के लिए 5%।"
+      },
+      "premium_by_group": {
+        "kharif_food_oilseed": 0.02,
+        "rabi": 0.015,
+        "commercial_horticultural": 0.05
+      },
+      "basis": "pmfby.gov.in. State variations exist; some crops are not notified in every state",
+      "official_document": {
+        "title": "PMFBY portal and guidelines",
+        "url": "https://pmfby.gov.in"
+      },
+      "ineligible_reason": {
+        "en": "No land recorded against your profile yet.",
+        "hi": "आपकी प्रोफ़ाइल में अभी तक कोई भूमि दर्ज नहीं है।"
+      }
+    },
+    {
+      "id": "pm_kisan",
+      "name": { "en": "PM-KISAN", "hi": "पीएम-किसान" },
+      "eligible_when": {
+        "rule": "has_at_least_one_own_plot",
+        "notes": "At least one plot must be Own tenure. Land acquired after 1 Feb 2019 may be flagged except by inheritance."
+      },
+      "benefit": {
+        "en": "₹6,000 a year in three instalments of ₹2,000; e-KYC mandatory; land acquired after 1 Feb 2019 may be flagged except by inheritance.",
+        "hi": "3 किस्तों में सालाना 6,000 रुपये (प्रत्येक 2,000 रुपये); ई-केवाईसी अनिवार्य; 1 फरवरी 2019 के बाद अर्जित भूमि को छोड़कर (विरासत को छोड़कर) फ्लैग किया जा सकता है।"
+      },
+      "annual_amount": 6000,
+      "instalments": 3,
+      "basis": "PM-KISAN Operational Guidelines",
+      "official_document": {
+        "title": "PM-KISAN Operational Guidelines",
+        "url": "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf"
+      },
+      "ineligible_reason": {
+        "en": "Only for landowners; all your land is rented.",
+        "hi": "केवल भूमि मालिकों के लिए; आपकी सारी भूमि किराये की है।"
+      }
+    }
+  ],
+  "moneylender_saving": {
+    "_comment": "F12 from PRD: saving per year = loan x (moneylender_rate - formal_rate)",
+    "moneylender_annual_rate": 0.36,
+    "formal_annual_rate": 0.04,
+    "saving_multiplier": 0.32
+  }
+}

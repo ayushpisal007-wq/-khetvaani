@@ -1,0 +1,438 @@
+{
+  "_comment": "Application form field catalogues, transcribed from PRD section 9.2. 'derived: true' fields are filled from earlier answers (profile/land) and are never asked again. In production these are extracted from the real official forms by an LLM once, verified by a human, and frozen here — the app itself never calls an LLM to decide what to ask (PRD section 9.2 'How the form fields are produced').",
+  "version": "1.0.0",
+  "field_catalogue": {
+    "name": {
+      "label": {
+        "en": "Name",
+        "hi": "नाम",
+        "mr": "नाव"
+      },
+      "type": "text",
+      "derived": true
+    },
+    "village": {
+      "label": {
+        "en": "Village",
+        "hi": "गांव",
+        "mr": "गाव"
+      },
+      "type": "text",
+      "derived": true
+    },
+    "district": {
+      "label": {
+        "en": "District",
+        "hi": "जिला",
+        "mr": "जिल्हा"
+      },
+      "type": "text",
+      "derived": true
+    },
+    "mobile": {
+      "label": {
+        "en": "Mobile number",
+        "hi": "मोबाइल नंबर",
+        "mr": "मोबाईल नंबर"
+      },
+      "type": "text",
+      "derived": true
+    },
+    "father_husband_name": {
+      "label": {
+        "en": "Father's/Husband's name",
+        "hi": "पिता/पति का नाम",
+        "mr": "वडिलांचे/पतीचे नाव"
+      },
+      "type": "text",
+      "derived": false
+    },
+    "age": {
+      "label": {
+        "en": "Age",
+        "hi": "आयु",
+        "mr": "वय"
+      },
+      "type": "number",
+      "derived": false
+    },
+    "gender": {
+      "label": {
+        "en": "Gender",
+        "hi": "लिंग",
+        "mr": "लिंग"
+      },
+      "type": "choice",
+      "options": [
+        "male",
+        "female"
+      ],
+      "derived": false
+    },
+    "category": {
+      "label": {
+        "en": "Category",
+        "hi": "श्रेणी",
+        "mr": "प्रवर्ग"
+      },
+      "type": "choice",
+      "options": [
+        "general",
+        "obc",
+        "sc",
+        "st"
+      ],
+      "derived": false
+    },
+    "land": {
+      "label": {
+        "en": "Land (plots)",
+        "hi": "भूमि (खेत)",
+        "mr": "जमीन (शेत)"
+      },
+      "type": "derived_plots",
+      "derived": true
+    },
+    "crops": {
+      "label": {
+        "en": "Crops",
+        "hi": "फसलें",
+        "mr": "पिके"
+      },
+      "type": "derived_plots",
+      "derived": true
+    },
+    "loan_amount": {
+      "label": {
+        "en": "Loan amount needed",
+        "hi": "आवश्यक ऋण राशि",
+        "mr": "आवश्यक कर्ज रक्कम"
+      },
+      "type": "number",
+      "derived": true
+    },
+    "survey_gat_numbers": {
+      "label": {
+        "en": "Survey/Gat numbers",
+        "hi": "सर्वे/गट नंबर",
+        "mr": "सर्वे/गट नंबर"
+      },
+      "type": "text",
+      "derived": false
+    },
+    "bank_and_branch": {
+      "label": {
+        "en": "Bank and branch",
+        "hi": "बैंक और शाखा",
+        "mr": "बँक आणि शाखा"
+      },
+      "type": "text",
+      "derived": false
+    },
+    "kcc_loan_elsewhere": {
+      "label": {
+        "en": "Do you already have a KCC loan in another bank?",
+        "hi": "क्या आपका किसी अन्य बैंक में पहले से KCC ऋण है?",
+        "mr": "दुसऱ्या बँकेत आधीच KCC कर्ज आहे का?"
+      },
+      "type": "choice",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "derived": false
+    },
+    "nominee_name": {
+      "label": {
+        "en": "Nominee name",
+        "hi": "नामांकित व्यक्ति का नाम",
+        "mr": "वारसदाराचे नाव"
+      },
+      "type": "text",
+      "derived": false
+    }
+  },
+  "schemes": {
+    "kcc": {
+      "fields": [
+        "name",
+        "village",
+        "district",
+        "mobile",
+        "father_husband_name",
+        "age",
+        "land",
+        "crops",
+        "loan_amount",
+        "survey_gat_numbers",
+        "bank_and_branch",
+        "kcc_loan_elsewhere"
+      ],
+      "documents_checklist": {
+        "_comment": "PRD section 9.2 'Documents checklist': Aadhaar card and bank passbook are needed by everyone; land record / tenancy agreement / photos are conditional and added per plot.",
+        "always": [
+          "aadhaar_card",
+          "bank_passbook"
+        ],
+        "if_any_plot_own": [
+          "land_record_7_12_or_khatauni"
+        ],
+        "if_any_plot_rented": [
+          "tenancy_agreement"
+        ],
+        "scheme_specific": [
+          "two_photos"
+        ]
+      },
+      "next_steps": {
+        "en": [
+          "Take this draft and your documents to the bank branch, or ask a Common Service Centre (CSC) to send the application.",
+          "Complete Aadhaar e-KYC yourself — KhetVaani never collects or stores your Aadhaar number.",
+          "You can also check the KCC link on the PM-KISAN portal."
+        ],
+        "hi": [
+          "यह ड्राफ्ट और अपने दस्तावेज़ बैंक शाखा में ले जाएं, या किसी कॉमन सर्विस सेंटर (CSC) से आवेदन भेजने को कहें।",
+          "आधार ई-केवाईसी खुद पूरा करें — KhetVaani कभी भी आपका आधार नंबर एकत्र या संग्रहीत नहीं करता।",
+          "आप PM-KISAN पोर्टल पर KCC लिंक भी देख सकते हैं।"
+        ]
+      },
+      "links": {
+        "pmkisan": "https://pmkisan.gov.in",
+        "csc_locator": "https://findmycsc.nic.in"
+      }
+    },
+    "pm_kisan": {
+      "fields": [
+        "name",
+        "village",
+        "district",
+        "mobile",
+        "gender",
+        "category",
+        "land",
+        "survey_gat_numbers",
+        "bank_and_branch"
+      ],
+      "documents_checklist": {
+        "always": [
+          "aadhaar_card",
+          "bank_passbook"
+        ],
+        "if_any_plot_own": [
+          "land_record_7_12_or_khatauni"
+        ],
+        "if_any_plot_rented": [],
+        "scheme_specific": []
+      },
+      "next_steps": {
+        "en": [
+          "Open pmkisan.gov.in, go to \"Farmers Corner\", then \"New Farmer Registration\".",
+          "Fill it from this draft; complete Aadhaar e-KYC yourself.",
+          "Check your status on the portal afterwards."
+        ],
+        "hi": [
+          "pmkisan.gov.in खोलें, \"Farmers Corner\" पर जाएं, फिर \"New Farmer Registration\"।",
+          "इस ड्राफ्ट से भरें; आधार ई-केवाईसी खुद पूरा करें।",
+          "बाद में पोर्टल पर अपनी स्थिति जांचें।"
+        ]
+      },
+      "links": {
+        "portal": "https://pmkisan.gov.in"
+      }
+    },
+    "pmfby": {
+      "fields": [
+        "name",
+        "village",
+        "district",
+        "mobile",
+        "father_husband_name",
+        "land",
+        "crops",
+        "survey_gat_numbers",
+        "bank_and_branch",
+        "nominee_name"
+      ],
+      "documents_checklist": {
+        "always": [
+          "aadhaar_card",
+          "bank_passbook",
+          "sowing_certificate"
+        ],
+        "if_any_plot_own": [
+          "land_record_7_12_or_khatauni"
+        ],
+        "if_any_plot_rented": [
+          "tenancy_agreement"
+        ],
+        "scheme_specific": []
+      },
+      "next_steps": {
+        "en": [
+          "Apply at pmfby.gov.in under \"Farmer Corner\", or at a bank or CSC.",
+          "Apply before the sowing cut-off date.",
+          "Keep the receipt."
+        ],
+        "hi": [
+          "pmfby.gov.in पर \"Farmer Corner\" के तहत, या बैंक या CSC पर आवेदन करें।",
+          "बुवाई की अंतिम तिथि से पहले आवेदन करें।",
+          "रसीद अपने पास रखें।"
+        ]
+      },
+      "links": {
+        "portal": "https://pmfby.gov.in"
+      }
+    }
+  },
+  "not_collected_anywhere": [
+    "aadhaar_number",
+    "bank_account_number",
+    "ifsc",
+    "pan"
+  ],
+  "govt_integration_maharashtra": {
+    "_comment": "Sourced from real reporting on AgriStack/MHFR, MahaDBT, and the agri-extension-officer pesticide prescription rule — see each entry's official_document/source. There is no public self-service 'book a pesticide online' system for individual farmers in Maharashtra: sale of restricted (most toxic) pesticides requires a written prescription from an agriculture extension officer, and ordinary fertiliser is bought in person at a licensed shop with Aadhaar authentication at a PoS machine. KhetVaani's job is to prepare the farmer for that visit — a requirement note to carry, not an online booking flow. Do not build a fictional 'pesticide booking' screen; it would misrepresent how the real system works.",
+    "farmer_id": {
+      "name": {
+        "en": "Maharashtra Farmer ID (Shetkari ID, under AgriStack/MHFR)",
+        "hi": "महाराष्ट्र शेतकरी आयडी (AgriStack/MHFR)"
+      },
+      "why_it_matters": {
+        "en": "Since 2025 Maharashtra has been rolling out a digital Farmer ID as a prerequisite for most state subsidies and benefits, including subsidised fertiliser distribution. Farmers without one risk being turned away even if otherwise eligible.",
+        "hi": "2025 से महाराष्ट्र में अधिकांश राज्य सब्सिडी और लाभों — जिसमें सब्सिडी वाली खाद भी शामिल है — के लिए डिजिटल शेतकरी आयडी अनिवार्य की जा रही है। जिनके पास यह नहीं है उन्हें पात्र होने पर भी लाभ से वंचित किया जा सकता है।"
+      },
+      "question": {
+        "en": "Do you already have your Farmer ID?",
+        "hi": "क्या आपके पास पहले से शेतकरी आयडी है?"
+      },
+      "if_no_next_steps": {
+        "en": [
+          "Visit your nearest Common Service Centre (CSC) or village-level AgriStack enrolment camp with your Aadhaar and 7/12 land extract to get enrolled."
+        ],
+        "hi": [
+          "अपने आधार और 7/12 उतारा के साथ नज़दीकी कॉमन सर्विस सेंटर (CSC) या गांव स्तर के AgriStack नोंदणी शिबिर में जाकर नोंदणी करें।"
+        ]
+      },
+      "official_document": {
+        "title": "AgriStack Farmer Registration (Maharashtra)",
+        "url": "https://mhfr.agristack.gov.in"
+      },
+      "source": {
+        "title": "Free Press Journal — Maharashtra Farmer ID for subsidised fertiliser (AgriStack)",
+        "url": "https://www.freepressjournal.in/mumbai/maharashtra-to-implement-farmer-id-system-for-subsidised-fertiliser-distribution-under-agristack-initiative"
+      }
+    },
+    "pesticide_prescription": {
+      "explanation": {
+        "en": "Fertiliser is bought in person at a licensed shop: the shop authenticates you on a PoS machine using Aadhaar (or Voter ID / KCC as alternatives) and your land record, then sells the quantity your land and crop justify. For the most hazardous (restricted) pesticides, Maharashtra additionally requires a written prescription from a government agriculture extension officer before a shop may sell to you — similar to a doctor's prescription for certain medicines. KhetVaani cannot issue this prescription or book anything; it prepares the note you carry to the officer or the shop.",
+        "hi": "खाद किसी लाइसेंस प्राप्त दुकान पर व्यक्तिगत रूप से खरीदी जाती है: दुकान PoS मशीन पर आधार (या वोटर आयडी/KCC) और भूमि रिकॉर्ड से आपकी पहचान सत्यापित करती है, फिर आपकी ज़मीन व फ़सल के अनुसार मात्रा बेचती है। सबसे खतरनाक (प्रतिबंधित) कीटनाशकों के लिए महाराष्ट्र में सरकारी कृषि विस्तार अधिकारी से लिखित प्रिस्क्रिप्शन अनिवार्य है — ठीक वैसे ही जैसे कुछ दवाओं के लिए डॉक्टर की पर्ची चाहिए। KhetVaani यह पर्ची जारी या कुछ भी बुक नहीं करता; यह केवल वह नोट तैयार करता है जो आप अधिकारी या दुकान पर ले जाएं।"
+      },
+      "requirement_note_fields": [
+        "name",
+        "village",
+        "land",
+        "crops",
+        "survey_gat_numbers"
+      ],
+      "carry_to": {
+        "en": "Your village's agriculture extension officer (Krishi Sevak) or the nearest Krishi Seva Kendra.",
+        "hi": "आपके गांव के कृषि सेवक (विस्तार अधिकारी) या नज़दीकी कृषि सेवा केंद्र।"
+      },
+      "source": {
+        "title": "The Better India — Maharashtra pesticide prescription rule after Yavatmal poisoning deaths",
+        "url": "https://thebetterindia.com/122173/maharashtra-pesticides-buy-on-prescription"
+      }
+    },
+    "maha_dbt_portal": {
+      "name": {
+        "en": "MahaDBT — Maharashtra's own scheme-application portal",
+        "hi": "महाDBT — महाराष्ट्र का स्वतःचा योजना-अर्ज पोर्टल"
+      },
+      "use_for": {
+        "en": "State-specific input subsidies beyond the three central schemes above — e.g. battery-operated spray pumps, drip irrigation, and PoCRA climate-resilience grants.",
+        "hi": "ऊपर दी गई तीन केंद्रीय योजनाओं के अलावा राज्य-विशेष इनपुट सब्सिडी — जैसे बैटरी से चलने वाला स्प्रे पंप, ड्रिप सिंचाई, और PoCRA अनुदान।"
+      },
+      "official_document": {
+        "title": "MahaDBT Farmer Portal",
+        "url": "https://mahadbt.maharashtra.gov.in/login/login"
+      }
+    }
+  },
+  "new_farmer": {
+    "_comment": "New Farmer tile (Phase 14.2). Soil Health Card facts are taken from the team brief (free nationwide scheme, lab-tested sample, card with nutrient levels + fertiliser advice, renewed every 2 years, no special eligibility, District Agriculture Office / KVK / soilhealth.dac.gov.in). Soil-type lines follow the standard Indian soil classification taught in NCERT Class 10 Geography ('Resources and Development'). Verify wording with the local KVK before launch. Marathi falls back to Hindi like the other rule files.",
+    "soil_health_card": {
+      "name": {
+        "en": "Soil Health Card Scheme",
+        "hi": "मृदा स्वास्थ्य कार्ड योजना"
+      },
+      "what": {
+        "en": "A free government scheme across India. Your soil is sampled and tested in a lab, and you get a Soil Health Card showing its nutrient levels, with fertiliser recommendations for your crops. It is renewed every 2 years, and there is no special eligibility — any farmer can get one.",
+        "hi": "पूरे भारत में चलने वाली एक मुफ़्त सरकारी योजना। आपकी मिट्टी का नमूना लेकर प्रयोगशाला में जांच की जाती है, और आपको मृदा स्वास्थ्य कार्ड मिलता है जिसमें पोषक तत्वों का स्तर और आपकी फ़सलों के लिए खाद की सलाह होती है। यह हर 2 साल में नया होता है, और कोई विशेष पात्रता नहीं है — कोई भी किसान इसे ले सकता है।"
+      },
+      "how_to_get": {
+        "en": [
+          "Contact your District Agriculture Office or the nearest Krishi Vigyan Kendra (KVK) and ask for your soil to be sampled.",
+          "Or check the official portal, soilhealth.dac.gov.in, for your card and testing status."
+        ],
+        "hi": [
+          "अपने जिला कृषि कार्यालय या नज़दीकी कृषि विज्ञान केंद्र (KVK) से संपर्क करें और मिट्टी का नमूना लेने के लिए कहें।",
+          "या अपने कार्ड और जांच की स्थिति के लिए आधिकारिक पोर्टल soilhealth.dac.gov.in देखें।"
+        ]
+      },
+      "official_document": {
+        "title": "Soil Health Card portal",
+        "url": "https://soilhealth.dac.gov.in"
+      }
+    },
+    "soil_types": [
+      {
+        "id": "alluvial",
+        "name": {
+          "en": "Alluvial soil",
+          "hi": "जलोढ़ मिट्टी"
+        },
+        "good_for": {
+          "en": "Very fertile, found along river plains — good for wheat, rice, sugarcane and pulses.",
+          "hi": "बहुत उपजाऊ, नदी के मैदानों में मिलती है — गेहूं, धान, गन्ना और दालों के लिए अच्छी।"
+        }
+      },
+      {
+        "id": "black",
+        "name": {
+          "en": "Black soil (regur)",
+          "hi": "काली मिट्टी (रेगुर)"
+        },
+        "good_for": {
+          "en": "Holds moisture well and is common in Maharashtra — good for cotton, soybean, tur and jowar.",
+          "hi": "नमी अच्छी तरह रोकती है, महाराष्ट्र में आम — कपास, सोयाबीन, तूर और ज्वार के लिए अच्छी।"
+        }
+      },
+      {
+        "id": "red",
+        "name": {
+          "en": "Red soil",
+          "hi": "लाल मिट्टी"
+        },
+        "good_for": {
+          "en": "Low in nitrogen and humus, does well with fertiliser and irrigation — millets, groundnut and pulses.",
+          "hi": "नाइट्रोजन और ह्यूमस कम, खाद और सिंचाई से अच्छी उपज — बाजरा, मूंगफली और दालें।"
+        }
+      },
+      {
+        "id": "laterite",
+        "name": {
+          "en": "Laterite soil",
+          "hi": "लेटराइट मिट्टी"
+        },
+        "good_for": {
+          "en": "Acidic and washed out by heavy rain, needs manure and lime — cashew, tea, coffee and coconut.",
+          "hi": "अम्लीय, भारी बारिश से पोषक तत्व बह जाते हैं, गोबर खाद और चूना चाहिए — काजू, चाय, कॉफ़ी और नारियल।"
+        }
+      }
+    ],
+    "not_built": {
+      "en": "KhetVaani cannot take or test a soil sample. It only tells you about the real Soil Health Card scheme and where to go — the test itself is done by a government lab.",
+      "hi": "KhetVaani मिट्टी का नमूना न ले सकता है, न जांच सकता है। यह केवल असली मृदा स्वास्थ्य कार्ड योजना और कहां जाना है, यह बताता है — जांच सरकारी प्रयोगशाला में होती है।"
+    }
+  }
+}

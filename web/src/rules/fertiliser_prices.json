@@ -1,0 +1,30 @@
+{
+  "_comment": "From PRD section 9.3/9.4. These are Kharif 2026 figures and MUST be re-checked for Rabi 2026-27 and later seasons before launch (see PHASES.md and PRD section 16).",
+  "version": "1.0.0",
+  "verified_on": "2026-11-29",
+  "season_priced_for": "Kharif 2026",
+  "bags": {
+    "urea": { "bag_kg": 45, "price_per_bag_inr": 242, "nutrient_pct_N": 0.46 },
+    "dap":  { "bag_kg": 50, "price_per_bag_inr": 1350, "nutrient_pct_P2O5": 0.46 },
+    "mop":  { "bag_kg": 50, "price_per_bag_inr": null, "nutrient_pct_K2O": 0.60, "note": "Not priced — MOP price is set by companies, not subsidised centrally." }
+  },
+  "facts_for_farmer": {
+    "en": [
+      "The fertiliser subsidy is already built into the shop price — you do not apply for it separately.",
+      "At the shop, your identity is recorded on the point-of-sale machine using Aadhaar or your KCC.",
+      "Urea is fixed at about ₹242 per 45kg bag, excluding neem-coating charges and taxes.",
+      "DAP is about ₹1,350 per 50kg bag (a Kharif 2026 figure) — check the shop's bill for the current price.",
+      "Carry your Aadhaar or KCC, compare the price asked with the fixed price, take the point-of-sale receipt, do not accept forced purchase of other products, and apply urea in 2-3 splits rather than all at once.",
+      "There is no central price subsidy for pesticides. Some states run subsidised depots or pest-management schemes — ask your agriculture office or KVK, buy the product that matches your crop, and get a proper bill."
+    ],
+    "hi": [
+      "खाद की सब्सिडी दुकान की कीमत में पहले से शामिल है — आपको अलग से आवेदन नहीं करना है।",
+      "दुकान पर, आपकी पहचान आधार या आपके KCC से पॉइंट-ऑफ-सेल मशीन पर दर्ज की जाती है।",
+      "यूरिया लगभग 242 रुपये प्रति 45 किलो बैग में तय है, नीम-कोटिंग शुल्क और कर को छोड़कर।",
+      "DAP लगभग 1,350 रुपये प्रति 50 किलो बैग (खरीफ 2026 का आंकड़ा) है — वर्तमान कीमत के लिए दुकान का बिल देखें।",
+      "अपना आधार या KCC साथ रखें, पूछी गई कीमत की तय कीमत से तुलना करें, पॉइंट-ऑफ-सेल रसीद लें, अन्य उत्पाद जबरदस्ती खरीदने से इनकार करें, और यूरिया एक साथ नहीं बल्कि 2-3 हिस्सों में डालें।",
+      "कीटनाशकों के लिए कोई केंद्रीय मूल्य सब्सिडी नहीं है। कुछ राज्य सब्सिडी वाले डिपो या कीट-प्रबंधन योजनाएं चलाते हैं — अपने कृषि कार्यालय या KVK से पूछें, अपनी फसल से मेल खाने वाला उत्पाद खरीदें, और उचित बिल लें।"
+    ]
+  },
+  "rounding": { "unit": "half_bag", "sum_kg_across_plots_before_converting": true }
+}
