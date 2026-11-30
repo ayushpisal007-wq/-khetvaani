@@ -362,6 +362,288 @@
       }
     }
   },
+  "geo": {
+    "_comment": "Phase 17. Maharashtra's 36 districts (the current official list, with the 2023 renames Aurangabad -> Chhatrapati Sambhajinagar, Osmanabad -> Dharashiv and the 2024 rename Ahmednagar -> Ahilyanagar). Old names and Hindi spellings are aliases because farmers and speech-to-text still use them; the English name is what gets stored. Villages are NOT validated (600,000+ in India, no bounded list): only the obviously-wrong answers in not_a_village_blocklist are rejected.",
+    "maharashtra_districts": [
+      {
+        "name": "Ahilyanagar",
+        "name_mr": "अहिल्यानगर",
+        "aliases": [
+          "Ahmednagar",
+          "Ahmadnagar",
+          "अहमदनगर"
+        ]
+      },
+      {
+        "name": "Akola",
+        "name_mr": "अकोला",
+        "aliases": []
+      },
+      {
+        "name": "Amravati",
+        "name_mr": "अमरावती",
+        "aliases": []
+      },
+      {
+        "name": "Beed",
+        "name_mr": "बीड",
+        "aliases": [
+          "Bid"
+        ]
+      },
+      {
+        "name": "Bhandara",
+        "name_mr": "भंडारा",
+        "aliases": []
+      },
+      {
+        "name": "Buldhana",
+        "name_mr": "बुलढाणा",
+        "aliases": [
+          "Buldana",
+          "बुलडाणा"
+        ]
+      },
+      {
+        "name": "Chandrapur",
+        "name_mr": "चंद्रपूर",
+        "aliases": [
+          "चंद्रपुर"
+        ]
+      },
+      {
+        "name": "Chhatrapati Sambhajinagar",
+        "name_mr": "छत्रपती संभाजीनगर",
+        "aliases": [
+          "Aurangabad",
+          "औरंगाबाद",
+          "Sambhajinagar",
+          "संभाजीनगर",
+          "छत्रपति संभाजीनगर"
+        ]
+      },
+      {
+        "name": "Dharashiv",
+        "name_mr": "धाराशिव",
+        "aliases": [
+          "Osmanabad",
+          "उस्मानाबाद"
+        ]
+      },
+      {
+        "name": "Dhule",
+        "name_mr": "धुळे",
+        "aliases": [
+          "धुले"
+        ]
+      },
+      {
+        "name": "Gadchiroli",
+        "name_mr": "गडचिरोली",
+        "aliases": []
+      },
+      {
+        "name": "Gondia",
+        "name_mr": "गोंदिया",
+        "aliases": [
+          "Gondiya"
+        ]
+      },
+      {
+        "name": "Hingoli",
+        "name_mr": "हिंगोली",
+        "aliases": []
+      },
+      {
+        "name": "Jalgaon",
+        "name_mr": "जळगाव",
+        "aliases": [
+          "जलगांव",
+          "जलगाँव",
+          "जलगाव"
+        ]
+      },
+      {
+        "name": "Jalna",
+        "name_mr": "जालना",
+        "aliases": []
+      },
+      {
+        "name": "Kolhapur",
+        "name_mr": "कोल्हापूर",
+        "aliases": [
+          "कोल्हापुर"
+        ]
+      },
+      {
+        "name": "Latur",
+        "name_mr": "लातूर",
+        "aliases": [
+          "लातुर"
+        ]
+      },
+      {
+        "name": "Mumbai City",
+        "name_mr": "मुंबई शहर",
+        "aliases": [
+          "Mumbai",
+          "Bombay",
+          "मुंबई"
+        ]
+      },
+      {
+        "name": "Mumbai Suburban",
+        "name_mr": "मुंबई उपनगर",
+        "aliases": []
+      },
+      {
+        "name": "Nagpur",
+        "name_mr": "नागपूर",
+        "aliases": [
+          "नागपुर"
+        ]
+      },
+      {
+        "name": "Nanded",
+        "name_mr": "नांदेड",
+        "aliases": []
+      },
+      {
+        "name": "Nandurbar",
+        "name_mr": "नंदुरबार",
+        "aliases": []
+      },
+      {
+        "name": "Nashik",
+        "name_mr": "नाशिक",
+        "aliases": [
+          "Nasik",
+          "नासिक"
+        ]
+      },
+      {
+        "name": "Palghar",
+        "name_mr": "पालघर",
+        "aliases": []
+      },
+      {
+        "name": "Parbhani",
+        "name_mr": "परभणी",
+        "aliases": [
+          "परभनी"
+        ]
+      },
+      {
+        "name": "Pune",
+        "name_mr": "पुणे",
+        "aliases": [
+          "Poona",
+          "पूना"
+        ]
+      },
+      {
+        "name": "Raigad",
+        "name_mr": "रायगड",
+        "aliases": [
+          "रायगढ़",
+          "रायगढ"
+        ]
+      },
+      {
+        "name": "Ratnagiri",
+        "name_mr": "रत्नागिरी",
+        "aliases": []
+      },
+      {
+        "name": "Sangli",
+        "name_mr": "सांगली",
+        "aliases": []
+      },
+      {
+        "name": "Satara",
+        "name_mr": "सातारा",
+        "aliases": []
+      },
+      {
+        "name": "Sindhudurg",
+        "name_mr": "सिंधुदुर्ग",
+        "aliases": []
+      },
+      {
+        "name": "Solapur",
+        "name_mr": "सोलापूर",
+        "aliases": [
+          "Sholapur",
+          "सोलापुर"
+        ]
+      },
+      {
+        "name": "Thane",
+        "name_mr": "ठाणे",
+        "aliases": [
+          "Thana"
+        ]
+      },
+      {
+        "name": "Wardha",
+        "name_mr": "वर्धा",
+        "aliases": []
+      },
+      {
+        "name": "Washim",
+        "name_mr": "वाशिम",
+        "aliases": []
+      },
+      {
+        "name": "Yavatmal",
+        "name_mr": "यवतमाळ",
+        "aliases": [
+          "Yeotmal",
+          "यवतमाल"
+        ]
+      }
+    ],
+    "not_a_village_blocklist": [
+      "india",
+      "bharat",
+      "china",
+      "pakistan",
+      "nepal",
+      "bangladesh",
+      "sri lanka",
+      "america",
+      "usa",
+      "england",
+      "uk",
+      "japan",
+      "russia",
+      "भारत",
+      "इंडिया",
+      "चीन",
+      "पाकिस्तान",
+      "अमेरिका",
+      "test",
+      "testing",
+      "n/a",
+      "na",
+      "none",
+      "nothing",
+      "abc",
+      "xyz",
+      "asdf",
+      "hello",
+      "don't know",
+      "dont know",
+      "i don't know",
+      "pata nahi",
+      "पता नहीं",
+      "मालूम नहीं",
+      "माहीत नाही",
+      "माहित नाही",
+      "कोई नहीं",
+      "काही नाही"
+    ]
+  },
   "new_farmer": {
     "_comment": "New Farmer tile (Phase 14.2). Soil Health Card facts are taken from the team brief (free nationwide scheme, lab-tested sample, card with nutrient levels + fertiliser advice, renewed every 2 years, no special eligibility, District Agriculture Office / KVK / soilhealth.dac.gov.in). Soil-type lines follow the standard Indian soil classification taught in NCERT Class 10 Geography ('Resources and Development'). Verify wording with the local KVK before launch. Marathi falls back to Hindi like the other rule files.",
     "soil_health_card": {
@@ -437,6 +719,205 @@
     "not_built": {
       "en": "KhetVaani cannot take or test a soil sample. It only tells you about the real Soil Health Card scheme and where to go — the test itself is done by a government lab.",
       "hi": "KhetVaani मिट्टी का नमूना न ले सकता है, न जांच सकता है। यह केवल असली मृदा स्वास्थ्य कार्ड योजना और कहां जाना है, यह बताता है — जांच सरकारी प्रयोगशाला में होती है।"
-    }
+    },
+    "interactive_questions_comment": "Phase 17.1: optional, skippable Q&A after the tile content. Same speak -> listen -> confirm -> advance mechanic as onboarding, no LLM. Answers are stored on this phone only; crop problems and selling place are recorded, never diagnosed or acted on.",
+    "interactive_questions": [
+      {
+        "id": "years_farming",
+        "type": "text",
+        "question": {
+          "en": "How many years have you been farming?",
+          "hi": "आप कितने साल से खेती कर रहे हैं?",
+          "mr": "तुम्ही किती वर्षांपासून शेती करत आहात?"
+        }
+      },
+      {
+        "id": "soil_type",
+        "type": "choice",
+        "question": {
+          "en": "What type of soil do you have, if you know?",
+          "hi": "आपकी मिट्टी किस प्रकार की है, अगर पता हो?",
+          "mr": "तुमची माती कोणत्या प्रकारची आहे, माहीत असल्यास?"
+        },
+        "options": [
+          {
+            "id": "alluvial",
+            "label": {
+              "en": "Alluvial",
+              "hi": "जलोढ़",
+              "mr": "गाळाची"
+            },
+            "words": [
+              "alluvial",
+              "जलोढ़",
+              "जलोढ",
+              "गाळाची",
+              "गाळ"
+            ]
+          },
+          {
+            "id": "black",
+            "label": {
+              "en": "Black",
+              "hi": "काली",
+              "mr": "काळी"
+            },
+            "words": [
+              "black",
+              "काली",
+              "काळी",
+              "regur",
+              "रेगुर"
+            ]
+          },
+          {
+            "id": "red",
+            "label": {
+              "en": "Red",
+              "hi": "लाल",
+              "mr": "लाल"
+            },
+            "words": [
+              "red",
+              "लाल"
+            ]
+          },
+          {
+            "id": "laterite",
+            "label": {
+              "en": "Laterite",
+              "hi": "लैटेराइट",
+              "mr": "जांभा"
+            },
+            "words": [
+              "laterite",
+              "लैटेराइट",
+              "लेटेराइट",
+              "जांभा",
+              "जांभी"
+            ]
+          },
+          {
+            "id": "not_sure",
+            "label": {
+              "en": "Not sure",
+              "hi": "पता नहीं",
+              "mr": "माहीत नाही"
+            },
+            "words": [
+              "not sure",
+              "don't know",
+              "पता नहीं",
+              "नहीं पता",
+              "माहीत नाही",
+              "माहित नाही"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "irrigation",
+        "type": "choice",
+        "question": {
+          "en": "How do you water your fields?",
+          "hi": "आप खेत की सिंचाई कैसे करते हैं?",
+          "mr": "तुम्ही शेताला पाणी कसे देता?"
+        },
+        "options": [
+          {
+            "id": "drip",
+            "label": {
+              "en": "Drip",
+              "hi": "ड्रिप",
+              "mr": "ठिबक"
+            },
+            "words": [
+              "drip",
+              "ड्रिप",
+              "ठिबक"
+            ]
+          },
+          {
+            "id": "sprinkler",
+            "label": {
+              "en": "Sprinkler",
+              "hi": "स्प्रिंकलर",
+              "mr": "तुषार"
+            },
+            "words": [
+              "sprinkler",
+              "स्प्रिंकलर",
+              "फव्वारा",
+              "तुषार"
+            ]
+          },
+          {
+            "id": "flood",
+            "label": {
+              "en": "Traditional / flood",
+              "hi": "पारंपरिक / नहर",
+              "mr": "पारंपरिक / पाट"
+            },
+            "words": [
+              "flood",
+              "traditional",
+              "canal",
+              "पारंपरिक",
+              "नहर",
+              "पाट",
+              "मोकाट"
+            ]
+          },
+          {
+            "id": "rainfed",
+            "label": {
+              "en": "Rain-fed",
+              "hi": "बारिश पर",
+              "mr": "पावसावर"
+            },
+            "words": [
+              "rain",
+              "rainfed",
+              "rain-fed",
+              "बारिश",
+              "वर्षा",
+              "पाऊस",
+              "पावसावर",
+              "कोरडवाहू"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fertilisers_used",
+        "type": "text",
+        "skippable": true,
+        "question": {
+          "en": "Which fertilisers do you use now?",
+          "hi": "आप अभी कौन सी खाद डालते हैं?",
+          "mr": "तुम्ही सध्या कोणती खते वापरता?"
+        }
+      },
+      {
+        "id": "crop_problems",
+        "type": "text",
+        "skippable": true,
+        "question": {
+          "en": "Any problems with your crops right now?",
+          "hi": "अभी फ़सल में कोई समस्या है?",
+          "mr": "सध्या पिकात काही अडचण आहे का?"
+        }
+      },
+      {
+        "id": "sells_produce_at",
+        "type": "text",
+        "skippable": true,
+        "question": {
+          "en": "Where do you sell your produce?",
+          "hi": "आप अपनी उपज कहाँ बेचते हैं?",
+          "mr": "तुम्ही तुमचा माल कुठे विकता?"
+        }
+      }
+    ]
   }
 }

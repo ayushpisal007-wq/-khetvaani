@@ -2,7 +2,7 @@
 // with no network. Stale-while-revalidate: the cached copy is served at once
 // and refreshed in the background, so a new deploy shows on the next open.
 // Speech (/api/*) always goes to the network; it can't work offline.
-const CACHE = "khetvaani-v4"; // bump on every deploy that changes shell files
+const CACHE = "khetvaani-v5"; // bump on every deploy that changes shell files
 const SHELL = [
   "./", "./index.html", "./manifest.json",
   "./js/app.js", "./js/voice.js", "./js/i18n.js", "./js/landParser.js",

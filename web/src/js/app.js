@@ -7,7 +7,7 @@
 import { parseLandUtterance, totalLandAcres, normalizeNumberWords } from "./landParser.js";
 import { evaluateEligibility, calculateMoneylenderSaving, pmfbyPremiumForPlot } from "./eligibilityEngine.js";
 import { calculateFertiliserPlan } from "./fertiliserCalculator.js";
-import { validateMobile, validateRequired, validateSchemeFields } from "./validators.js";
+import { validateMobile, validateRequired, validateSchemeFields, validateDistrict, looksLikeObviouslyWrongPlace } from "./validators.js";
 import { LANGS, STRINGS, SAMPLE_SENTENCE, SCHEME_TEXT } from "./i18n.js";
 import { listen, speak, stopSpeaking, matchChoice, checkServerStt, sttEngine, setTtsEnabled } from "./voice.js";
 import { weatherAdvice } from "./weatherAdvice.js";
@@ -19,7 +19,7 @@ const ADVANCE_DELAY_MS = 1500; // "✓ got it" pause before auto-advancing
 
 const freshState = () => ({
   lang: "hi", tts: true, screen: "welcome", scheme: null, askTotal: 0,
-  answers: {}, draft: {}, plots: [], loan_amount: null, moneylender: false, landText: "",
+  answers: {}, draft: {}, newFarmer: {}, plots: [], loan_amount: null, moneylender: false, landText: "",
 });
 // Farmer profile kept across app restarts (Phase 13.3) — on this device only, never a server.
 // Holds only what Profile + Land collect. Aadhaar, bank account, IFSC and PAN are never collected or stored.
@@ -31,7 +31,7 @@ function persistProfile() {
   localStorage.setItem(PROFILE_KEY, JSON.stringify({
     lang: state.lang, tts: state.tts,
     answers: { name, village, district, mobile, ...(has_farmer_id ? { has_farmer_id } : {}), ...(farmer_id ? { farmer_id } : {}) },
-    plots: state.plots, loan_amount: state.loan_amount, moneylender: state.moneylender,
+    plots: state.plots, loan_amount: state.loan_amount, moneylender: state.moneylender, new_farmer: state.newFarmer,
   }));
 }
 
@@ -42,7 +42,7 @@ if (!sessionSaved && savedProfile()) {
   const p = savedProfile();
   Object.assign(state, {
     lang: p.lang ?? state.lang, tts: p.tts ?? state.tts, answers: { ...p.answers }, plots: p.plots || [],
-    loan_amount: p.loan_amount ?? null, moneylender: !!p.moneylender, screen: "home", narrate: true,
+    loan_amount: p.loan_amount ?? null, moneylender: !!p.moneylender, newFarmer: p.new_farmer || {}, screen: "home", narrate: true,
   });
 }
 let rules = null;
@@ -156,7 +156,8 @@ const engineBadge = () => `<p class="stt-badge" data-engine="${sttEngine()}">�
  * auto-advances after ADVANCE_DELAY_MS. Invalid answers re-prompt the same
  * question. The mic button redoes the answer; typing always works too.
  */
-function questionView({ id, step, total, label, type = "text", options = [], validate, onAnswer, onBack, placeholder, extra }) {
+function questionView({ id, step, total, label, type = "text", options = [], validate, onAnswer, onBack, placeholder, extra,
+  labelFor = optionLabel, words, parse, fallbackOptions }) {
   const isNumber = type === "number" || id === "mobile";
   const root = el(`
     <section class="ask" data-state="idle">
@@ -168,13 +169,14 @@ function questionView({ id, step, total, label, type = "text", options = [], val
         <h2 class="q">${esc(label)}</h2>
         <button class="icon-btn listen" aria-label="${esc(t("listen"))}">${SPEAKER}</button>
       </div>
-      ${type === "choice" ? `<div class="choices">${options.map((o) => `<button class="choice" data-opt="${esc(o)}">${esc(optionLabel(o))}</button>`).join("")}</div>` : ""}
+      ${type === "choice" ? `<div class="choices">${options.map((o) => `<button class="choice" data-opt="${esc(o)}">${esc(labelFor(o))}</button>`).join("")}</div>` : ""}
       <div class="answer-row">
         <label class="sr-only" for="answer">${esc(label)}</label>
         <input id="answer" class="answer" type="text" inputmode="${isNumber ? "numeric" : "text"}" placeholder="${esc(placeholder ?? t("type_here"))}" autocomplete="off">
         <button class="send" aria-label="${esc(t("send"))}">✓</button>
       </div>
       <p class="error" aria-live="assertive"></p>
+      ${fallbackOptions ? `<div class="choices fallback" hidden>${fallbackOptions.map((o) => `<button class="choice" data-opt="${esc(o.value)}">${esc(o.label)}</button>`).join("")}</div>` : ""}
       <div class="mic-area">
         <button class="mic-fab" aria-label="${esc(t("tap_mic"))}">${MIC_SVG}</button>
         <p class="state" aria-live="polite">${t("tap_mic")}</p>
@@ -196,11 +198,11 @@ function questionView({ id, step, total, label, type = "text", options = [], val
   onCleanup(() => { alive = false; stopAll(); });
 
   const toValue = (raw) => {
-    if (type === "choice") return matchChoice(raw, options, optionLabel);
+    if (type === "choice") return matchChoice(raw, options, (o) => [labelFor(o), ...(words?.(o) ?? [])]);
     if (isNumber) return spokenDigits(raw);
-    return cleanText(raw);
+    return parse ? parse(cleanText(raw)) : cleanText(raw);
   };
-  const shown = (v) => (type === "choice" ? optionLabel(v) : v);
+  const shown = (v) => (type === "choice" ? labelFor(v) : v);
   // Read a mobile number digit by digit so TTS doesn't say "nine billion…".
   const spoken = (v) => (id === "mobile" ? v.split("").join(" ") : shown(v));
 
@@ -236,6 +238,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
     if (err) {
       // Re-prompt the same question rather than advancing.
       errorEl.textContent = err;
+      root.querySelector(".fallback")?.removeAttribute("hidden"); // mic keeps mishearing -> tap the right one
       setState("idle", t("tap_mic"));
       say(err, () => startListening({ keepError: true }));
       return;
@@ -385,11 +388,19 @@ function screenProfile() {
     total: PROFILE_FIELDS.length,
     label: t("q_" + id),
     type: id === "mobile" ? "number" : "text",
-    validate: (v) => errorText(id === "mobile" ? validateMobile(v) : validateRequired(v)),
+    validate: (v) =>
+      id === "village" && looksLikeObviouslyWrongPlace(v, rules.forms.geo.not_a_village_blocklist) ? t("err_not_a_village")
+      : errorText(id === "mobile" ? validateMobile(v) : id === "district" ? validateDistrict(v, districts()) : validateRequired(v)),
+    ...(id === "district" && {
+      parse: (v) => validateDistrict(v, districts()).canonical ?? v,
+      fallbackOptions: districts().map((d) => ({ value: d.name, label: state.lang === "en" ? d.name : d.name_mr })),
+    }),
     onAnswer: (v) => { state.answers[id] = v; go("profile"); },
     onBack: idx > 0 ? () => { delete state.answers[PROFILE_FIELDS[idx - 1]]; go("profile"); } : null,
   });
 }
+
+const districts = () => rules.forms.geo.maharashtra_districts;
 
 function screenLand() {
   const crops = rules.crops.crops;
@@ -752,8 +763,33 @@ function screenFarmerId() {
   });
 }
 
+const nfShown = (q, v) => (q.type === "choice" ? pick(q.options.find((o) => o.id === v)?.label ?? { en: v }) : v);
+
+// Phase 17.1: the optional New Farmer questions, same ask/listen/confirm/advance mechanic as onboarding.
+function screenNewFarmerQA() {
+  const qs = rules.forms.new_farmer.interactive_questions;
+  const i = Math.min(state.nfStep ?? 0, qs.length - 1);
+  const q = qs[i];
+  const next = () => (i + 1 < qs.length ? go("nfqa", { nfStep: i + 1 }) : go("newfarmer", { nfStep: 0 }));
+  return questionView({
+    id: "nf_" + q.id,
+    step: i + 1,
+    total: qs.length,
+    label: pick(q.question),
+    type: q.type,
+    options: q.options?.map((o) => o.id) ?? [],
+    labelFor: (id) => nfShown(q, id),
+    words: (id) => q.options.find((o) => o.id === id)?.words ?? [],
+    validate: (v) => (q.type === "choice" ? "" : errorText(validateRequired(v))),
+    onAnswer: (v) => { state.newFarmer[q.id] = v; next(); },
+    onBack: () => (i > 0 ? go("nfqa", { nfStep: i - 1 }) : go("newfarmer")),
+    extra: { label: t("skip"), onClick: () => { delete state.newFarmer[q.id]; next(); } },
+  });
+}
+
 function screenNewFarmer() {
   const nf = rules.forms.new_farmer;
+  const nfAnswered = nf.interactive_questions.filter((q) => !isEmpty(state.newFarmer?.[q.id]));
   const gov = rules.forms.govt_integration_maharashtra;
   const shc = nf.soil_health_card;
   const root = el(`
@@ -780,7 +816,14 @@ function screenNewFarmer() {
     <section class="card">
       <h3>${t("soil_types")}</h3>
       <ul class="soil-list">${nf.soil_types.map((st) => `<li><b>${esc(govText(st.name))}</b> — ${esc(govText(st.good_for))}</li>`).join("")}</ul>
+    </section>
+    <section class="card nf-qa">
+      <h3>📝 ${t("nf_qa_title")}</h3>
+      <p class="muted">${t("nf_qa_intro", { n: nf.interactive_questions.length })}</p>
+      ${nfAnswered.length ? `<ul class="checklist nf-answers">${nfAnswered.map((q) => `<li><b>${esc(pick(q.question))}</b><br>${esc(nfShown(q, state.newFarmer[q.id]))}</li>`).join("")}</ul>` : ""}
+      <button class="primary nf-start">${t(nfAnswered.length ? "nf_qa_redo" : "nf_qa_start")}</button>
     </section>`);
+  root.querySelector(".nf-start").addEventListener("click", () => go("nfqa", { nfStep: 0 }));
   onCleanup(stopSpeaking);
   root.querySelector(".back").addEventListener("click", () => go("home"));
   root.querySelector(".listen").addEventListener("click", () =>
@@ -1104,7 +1147,7 @@ function screenFertiliser() {
 
 const SCREENS = {
   welcome: screenWelcome, profile: screenProfile, home: screenHome,
-  weather: screenWeather, pesticides: screenPesticides, newfarmer: screenNewFarmer, farmerid: screenFarmerId, land: screenLand, results: screenResults,
+  weather: screenWeather, pesticides: screenPesticides, newfarmer: screenNewFarmer, nfqa: screenNewFarmerQA, farmerid: screenFarmerId, land: screenLand, results: screenResults,
   scheme: screenScheme, skim: screenSkim, ask: screenAsk, review: screenReview,
   draft: screenDraft, fertiliser: screenFertiliser,
 };

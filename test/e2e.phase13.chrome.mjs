@@ -37,7 +37,7 @@ try {
   await send("Page.reload");
   await page.waitForScreen();
   check("service worker controls the page after reload", await ev(`return !!navigator.serviceWorker.controller`));
-  const cached = await ev(`return caches.open('khetvaani-v4').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
+  const cached = await ev(`return caches.open('khetvaani-v5').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
   check("app shell + all rules files cached", ["/", "/js/app.js", "/rules/forms.json", "/rules/eligibility.json", "/assets/logo.webp"].every((p) => cached.includes(p)));
 
   // Offline: the whole app (with scheme data) still loads.
@@ -113,6 +113,19 @@ try {
   check("New Farmer: 4 soil types", (await ev(`return document.querySelectorAll('.soil-list li').length`)) === 4 && t.includes("Black soil (regur)"));
   check("P2: New Farmer: Farmer ID registration card with official link", t.includes("Register for your Farmer ID") && (await ev(`return !!document.querySelector('.farmer-id a[href="https://mhfr.agristack.gov.in"]')`)));
   check("New Farmer: honest 'cannot test soil' note + portal link", t.includes("cannot take or test a soil sample") && (await ev(`return !!document.querySelector('a[href="https://soilhealth.dac.gov.in"]')`)));
+  // --- 17.1 optional Q&A, after the existing content ---
+  check("17.1 Q&A card sits after the soil types", t.indexOf("Tell us about your farm (optional)") > t.indexOf("Black soil (regur)"));
+  await click(".nf-start");
+  check("17.1 Q&A: question 1/6", (await text()).includes("How many years") && (await text()).includes("1/6"));
+  await page.answer("12 years");
+  await page.answer("black soil"); // spoken choice
+  await click('.choice[data-opt="drip"]', 2500);
+  await click(".extra"); // skip fertilisers
+  await page.answer("Leaves turning yellow");
+  await click(".extra"); // skip where they sell
+  t = await text();
+  check("17.1 Q&A: back on New Farmer with answers listed, skipped ones absent", (await stateOf()).screen === "newfarmer" && t.includes("12 years") && t.includes("Black") && t.includes("Drip") && t.includes("Leaves turning yellow") && (await ev(`return document.querySelectorAll('.nf-answers li').length`)) === 4);
+  check("17.1 Q&A: saved on this phone, outside the profile answers", (await profile()).new_farmer?.soil_type === "black");
   await click(".back");
 
   // --- 14.2 Weather tile (forecast mocked: no OpenWeatherMap key needed for this test) ---

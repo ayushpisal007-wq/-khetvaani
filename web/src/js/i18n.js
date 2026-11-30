@@ -11,6 +11,13 @@ export const LANGS = [
 
 export const STRINGS = {
   en: {
+    err_district_invalid: "That isn't a Maharashtra district I know. Say it again, or tap your district below.",
+    err_not_a_village: "That doesn't look like a village name. Please say your village.",
+    nf_qa_title: "Tell us about your farm (optional)",
+    nf_qa_intro: "{n} short questions. Skip any of them. Saved only on this phone. KhetVaani notes crop problems and where you sell, but does not diagnose problems or sell for you.",
+    nf_qa_start: "Answer the questions",
+    nf_qa_redo: "Answer again",
+    skip: "Skip",
     tagline: "Speak. Qualify. Apply.",
     about_build: "About this build",
     farmer_id_enter: "Enter your Farmer ID to see your schemes",
@@ -175,6 +182,13 @@ export const STRINGS = {
     doc_sowing_certificate: "Sowing certificate",
   },
   hi: {
+    err_district_invalid: "यह महाराष्ट्र का कोई ज़िला नहीं लगा। फिर से बोलें, या नीचे अपना ज़िला चुनें।",
+    err_not_a_village: "यह गाँव का नाम नहीं लगता। कृपया अपने गाँव का नाम बताएं।",
+    nf_qa_title: "अपने खेत के बारे में बताएं (वैकल्पिक)",
+    nf_qa_intro: "{n} छोटे सवाल। कोई भी सवाल छोड़ सकते हैं। सिर्फ़ इसी फ़ोन पर सेव होता है। KhetVaani फ़सल की समस्या और बिक्री की जगह लिख लेता है, पर समस्या की जांच या बिक्री नहीं करता।",
+    nf_qa_start: "सवालों के जवाब दें",
+    nf_qa_redo: "फिर से जवाब दें",
+    skip: "छोड़ें",
     tagline: "बोलिए। पात्रता जानिए। आवेदन कीजिए।",
     about_build: "इस संस्करण के बारे में",
     farmer_id_enter: "अपनी योजनाएं देखने के लिए अपना शेतकरी आयडी दर्ज करें",
@@ -339,6 +353,13 @@ export const STRINGS = {
     doc_sowing_certificate: "बुवाई प्रमाणपत्र",
   },
   mr: {
+    err_district_invalid: "हा महाराष्ट्रातील जिल्हा वाटत नाही. पुन्हा सांगा, किंवा खाली तुमचा जिल्हा निवडा.",
+    err_not_a_village: "हे गावाचे नाव वाटत नाही. कृपया तुमच्या गावाचे नाव सांगा.",
+    nf_qa_title: "तुमच्या शेताबद्दल सांगा (ऐच्छिक)",
+    nf_qa_intro: "{n} छोटे प्रश्न. कोणताही प्रश्न वगळू शकता. फक्त या फोनवर जतन होते. KhetVaani पिकाची अडचण आणि विक्रीचे ठिकाण नोंदवते, पण अडचणीचे निदान किंवा विक्री करत नाही.",
+    nf_qa_start: "प्रश्नांची उत्तरे द्या",
+    nf_qa_redo: "पुन्हा उत्तरे द्या",
+    skip: "वगळा",
     tagline: "बोला. पात्रता जाणा. अर्ज करा.",
     about_build: "या आवृत्तीबद्दल",
     farmer_id_enter: "तुमच्या योजना पाहण्यासाठी तुमचा शेतकरी आयडी टाका",

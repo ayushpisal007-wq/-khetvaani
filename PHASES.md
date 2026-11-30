@@ -335,3 +335,10 @@ extending the data files.
 >   Pesticides = fertiliser bags/cost/guide + prescription card; New Farmer
 >   gains a Farmer ID registration card.
 
+
+## Phase 17 — New Farmer Q&A, district/village checks (done)
+- 17.2: `forms.json → geo.maharashtra_districts` (36 districts, old names + Hindi spellings as aliases; English name stored). `validateDistrict` matches exactly or within edit distance 2 (1 for names of ≤4 letters; ties rejected). On a miss, all 36 districts appear as tap buttons.
+- 17.3: villages are not validated; only `geo.not_a_village_blocklist` (countries, "test", "n/a", "don't know"…) is rejected.
+- 17.1: optional 6-question Q&A on the New Farmer tile (after the existing content), same ask/listen/confirm/advance flow, every question skippable, saved on this phone only. Nothing is diagnosed or sold.
+- Note: the brief said this data already existed in forms.json/validators.js; it didn't, so it was added here.
+- Tests: `test/places.test.mjs` + new checks in the e2e and Phase 13-14 suites.

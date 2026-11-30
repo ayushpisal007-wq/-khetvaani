@@ -243,5 +243,5 @@ export function matchChoice(text, options, labelFor) {
     w = w.toLowerCase();
     return w.includes(" ") ? said.includes(w) : words.includes(w);
   };
-  return options.find((o) => [o, labelFor(o), ...(OPTION_WORDS[o] || [])].some(hits)) || null;
+  return options.find((o) => [o, ...[].concat(labelFor(o)), ...(OPTION_WORDS[o] || [])].some(hits)) || null;
 }
