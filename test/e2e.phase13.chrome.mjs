@@ -130,7 +130,7 @@ try {
   check("Q&A saved on this phone, outside the profile answers", (await profile()).new_farmer?.soil_type === "black");
   await click(".back");
   await click('.tile-btn[data-tile="newfarmer"]');
-  check("20.2 returning: answered farmer goes to results, not the questions", (await stateOf()).screen === "newfarmer");
+  check("20.2 returning: questions asked again every time", (await stateOf()).screen === "nfqa" && (await text()).includes("1/6"));
   await click(".back");
 
   // --- 14.2 Weather tile (forecast mocked: no OpenWeatherMap key needed for this test) ---

@@ -690,7 +690,7 @@ function screenHome() {
   const open = (id) => {
     if (id === "schemes") return go(schemesEntry(), { visitedFunds: true });
     if (id === "pesticides") return go(id, { visitedPesticides: true });
-    if (id === "newfarmer" && !nfComplete()) return go("nfqa", { nfStep: 0 });
+    if (id === "newfarmer") return go("nfqa", { nfStep: 0 });
     go(id);
   };
   root.querySelectorAll(".tile-btn").forEach((b) => b.addEventListener("click", () => { stopped = true; open(b.dataset.tile); }));
