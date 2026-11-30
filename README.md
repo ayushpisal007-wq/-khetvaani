@@ -1,6 +1,6 @@
 # KhetVaani (खेतवाणी) — "Speak. Qualify. Apply."
 
-**Scaler × Wispr Flow Hackathon · Round 2** · Team: **TEAM NAME HERE** · build v0.18
+**Scaler × Wispr Flow Hackathon · Round 2** · Team: **The Outliers** · build v0.18
 
 ## The problem
 
