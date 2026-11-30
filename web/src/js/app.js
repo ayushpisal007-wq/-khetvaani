@@ -7,7 +7,7 @@
 import { parseLandUtterance, totalLandAcres, normalizeNumberWords } from "./landParser.js";
 import { evaluateEligibility, calculateMoneylenderSaving, pmfbyPremiumForPlot } from "./eligibilityEngine.js";
 import { calculateFertiliserPlan } from "./fertiliserCalculator.js";
-import { validateMobile, validateRequired, validateSchemeFields, validateDistrict, looksLikeObviouslyWrongPlace } from "./validators.js";
+import { validateMobile, validateRequired, validateSchemeFields, looksLikeObviouslyWrongPlace } from "./validators.js";
 import { LANGS, STRINGS, SAMPLE_SENTENCE, SCHEME_TEXT } from "./i18n.js";
 import { listen, speak, stopSpeaking, matchChoice, checkServerStt, sttEngine, setTtsEnabled } from "./voice.js";
 import { weatherAdvice } from "./weatherAdvice.js";
@@ -159,7 +159,7 @@ const engineBadge = () => `<p class="stt-badge" data-engine="${sttEngine()}">�
  * question. The mic button redoes the answer; typing always works too.
  */
 function questionView({ id, step, total, label, type = "text", options = [], validate, onAnswer, onBack, placeholder, extra,
-  labelFor = optionLabel, words, parse, fallbackOptions }) {
+  labelFor = optionLabel, words, parse }) {
   const isNumber = type === "number" || id === "mobile";
   const root = el(`
     <section class="ask" data-state="idle">
@@ -178,7 +178,6 @@ function questionView({ id, step, total, label, type = "text", options = [], val
         <button class="send" aria-label="${esc(t("send"))}">✓</button>
       </div>
       <p class="error" aria-live="assertive"></p>
-      ${fallbackOptions ? `<div class="choices fallback" hidden>${fallbackOptions.map((o) => `<button class="choice" data-opt="${esc(o.value)}">${esc(o.label)}</button>`).join("")}</div>` : ""}
       <div class="mic-area">
         <button class="mic-fab" aria-label="${esc(t("tap_mic"))}">${MIC_SVG}</button>
         <p class="state" aria-live="polite">${t("tap_mic")}</p>
@@ -240,7 +239,6 @@ function questionView({ id, step, total, label, type = "text", options = [], val
     if (err) {
       // Re-prompt the same question rather than advancing.
       errorEl.textContent = err;
-      root.querySelector(".fallback")?.removeAttribute("hidden"); // mic keeps mishearing -> tap the right one
       setState("idle", t("tap_mic"));
       say(err, () => startListening({ keepError: true }));
       return;
@@ -414,17 +412,11 @@ function screenProfile() {
     type: id === "mobile" ? "number" : "text",
     validate: (v) =>
       id === "village" && looksLikeObviouslyWrongPlace(v, rules.forms.geo.not_a_village_blocklist) ? t("err_not_a_village")
-      : errorText(id === "mobile" ? validateMobile(v) : id === "district" ? validateDistrict(v, districts()) : validateRequired(v)),
-    ...(id === "district" && {
-      parse: (v) => validateDistrict(v, districts()).canonical ?? v,
-      fallbackOptions: districts().map((d) => ({ value: d.name, label: state.lang === "en" ? d.name : d.name_mr })),
-    }),
+      : errorText(id === "mobile" ? validateMobile(v) : validateRequired(v)),
     onAnswer: (v) => { state.answers[id] = v; go("profile"); },
     onBack: idx > 0 ? () => { delete state.answers[PROFILE_FIELDS[idx - 1]]; go("profile"); } : null,
   });
 }
-
-const districts = () => rules.forms.geo.maharashtra_districts;
 
 function screenLand() {
   const crops = rules.crops.crops;
@@ -698,6 +690,7 @@ function screenHome() {
   const open = (id) => {
     if (id === "schemes") return go(schemesEntry(), { visitedFunds: true });
     if (id === "pesticides") return go(id, { visitedPesticides: true });
+    if (id === "newfarmer" && !nfComplete()) return go("nfqa", { nfStep: 0 });
     go(id);
   };
   root.querySelectorAll(".tile-btn").forEach((b) => b.addEventListener("click", () => { stopped = true; open(b.dataset.tile); }));
@@ -807,7 +800,7 @@ function screenNewFarmerQA() {
     words: (id) => q.options.find((o) => o.id === id)?.words ?? [],
     validate: (v) => (q.type === "choice" ? "" : errorText(validateRequired(v))),
     onAnswer: (v) => { state.newFarmer[q.id] = v; next(); },
-    onBack: () => (i > 0 ? go("nfqa", { nfStep: i - 1 }) : go("newfarmer")),
+    onBack: () => (i > 0 ? go("nfqa", { nfStep: i - 1 }) : go("home")),
     extra: q.optional ? { label: t("skip"), onClick: () => { delete state.newFarmer[q.id]; next(); } } : undefined,
   });
 }
@@ -816,8 +809,6 @@ function screenNewFarmerQA() {
 function nfTips() {
   const a = state.newFarmer ?? {};
   const tips = [];
-  const soil = rules.forms.new_farmer.soil_types.find((st) => st.id === a.soil_type);
-  if (soil) tips.push({ text: `${govText(soil.name)} — ${govText(soil.good_for)}` });
   if (a.irrigation === "rainfed") tips.push({ text: t("nf_tip_rainfed"), go: "weather" });
   const years = String(normalizeNumberWords(String(a.years_farming ?? ""), rules.keywords))
     .replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d)).match(/\d+/);
@@ -836,17 +827,35 @@ function nfNextSteps() {
   ].filter(Boolean);
 }
 
+// Phase 20.2: the New Farmer tile is input first — results only once the required questions are answered.
+const nfComplete = () => rules.forms.new_farmer.interactive_questions.every((q) => q.optional || !isEmpty(state.newFarmer?.[q.id]));
+
 function screenNewFarmer() {
   const nf = rules.forms.new_farmer;
   const nfAnswered = nf.interactive_questions.filter((q) => !isEmpty(state.newFarmer?.[q.id]));
   const gov = rules.forms.govt_integration_maharashtra;
   const shc = nf.soil_health_card;
-  const tips = nfAnswered.length ? nfTips().slice(0, 4) : [];
-  const steps = nfAnswered.length ? nfNextSteps() : [];
+  const soil = nf.soil_types.find((st) => st.id === state.newFarmer?.soil_type);
+  const tips = nfTips().slice(0, 4);
+  const steps = nfNextSteps();
   const root = el(`
     <button class="link back">← ${t("home")}</button>
     <h2>🌱 ${t("tile_newfarmer")}</h2>
     ${betaNote()}
+    ${soil ? `
+      <section class="card">
+        <h3>${t("soil_types")}</h3>
+        <ul class="soil-list"><li><b>${esc(govText(soil.name))}</b> — ${esc(govText(soil.good_for))}</li></ul>
+      </section>` : ""}
+    ${tips.length ? `
+      <section class="card nf-tips">
+        <h3>💡 ${t("nf_tips_title")}</h3>
+        <ul class="checklist">${tips.map((tp, i) => `<li>${tp.go ? `<button class="link nf-go" data-tip="${i}">${esc(tp.text)} →</button>` : esc(tp.text)}</li>`).join("")}</ul>
+      </section>` : ""}
+    <section class="card nf-next">
+      <h3>➡️ ${t("nf_next_title")}</h3>
+      <div class="choices">${steps.map((st, i) => `<button class="choice nf-step" data-step="${i}">${t(st.key)}</button>`).join("")}</div>
+    </section>
     <section class="card">
       <h3>🧪 ${esc(govText(shc.name))}</h3>
       <p>${esc(govText(shc.what))}</p>
@@ -856,7 +865,7 @@ function screenNewFarmer() {
       <button class="ghost listen">${SPEAKER} ${t("listen")}</button>
     </section>
     <div class="note-box not-built"><p>ℹ️ ${esc(govText(nf.not_built))}</p></div>
-    ${gov?.farmer_id ? `
+    ${gov?.farmer_id && !state.answers.farmer_id ? `
       <section class="card farmer-id">
         <h3>🪪 ${t("register_farmer_id")}</h3>
         <p class="muted">${esc(govText(gov.farmer_id.name))}</p>
@@ -864,26 +873,11 @@ function screenNewFarmer() {
         ${govList(gov.farmer_id.if_no_next_steps, "ol")}
         ${govLink(gov.farmer_id)}
       </section>` : ""}
-    <section class="card">
-      <h3>${t("soil_types")}</h3>
-      <ul class="soil-list">${nf.soil_types.map((st) => `<li><b>${esc(govText(st.name))}</b> — ${esc(govText(st.good_for))}</li>`).join("")}</ul>
-    </section>
     <section class="card nf-qa">
       <h3>📝 ${t("nf_qa_title")}</h3>
-      <p class="muted">${t("nf_qa_intro", { n: nf.interactive_questions.length })}</p>
-      ${nfAnswered.length ? `<ul class="checklist nf-answers">${nfAnswered.map((q) => `<li><b>${esc(pick(q.question))}</b><br>${esc(nfShown(q, state.newFarmer[q.id]))}</li>`).join("")}</ul>` : ""}
-      <button class="primary nf-start">${t(nfAnswered.length ? "nf_qa_redo" : "nf_qa_start")}</button>
-    </section>
-    ${tips.length ? `
-      <section class="card nf-tips">
-        <h3>💡 ${t("nf_tips_title")}</h3>
-        <ul class="checklist">${tips.map((tp, i) => `<li>${tp.go ? `<button class="link nf-go" data-tip="${i}">${esc(tp.text)} →</button>` : esc(tp.text)}</li>`).join("")}</ul>
-      </section>` : ""}
-    ${nfAnswered.length ? `
-      <section class="card nf-next">
-        <h3>➡️ ${t("nf_next_title")}</h3>
-        <div class="choices">${steps.map((st, i) => `<button class="choice nf-step" data-step="${i}">${t(st.key)}</button>`).join("")}</div>
-      </section>` : ""}`);
+      <ul class="checklist nf-answers">${nfAnswered.map((q) => `<li><b>${esc(pick(q.question))}</b><br>${esc(nfShown(q, state.newFarmer[q.id]))}</li>`).join("")}</ul>
+      <button class="ghost nf-start">${t("nf_qa_redo")}</button>
+    </section>`);
   const tipGo = (to) => (to === "pesticides" ? go(to, { visitedPesticides: true }) : go(to));
   root.querySelectorAll(".nf-go").forEach((b) => b.addEventListener("click", () => tipGo(tips[b.dataset.tip].go)));
   root.querySelectorAll(".nf-step").forEach((b) => b.addEventListener("click", () => {
@@ -895,7 +889,8 @@ function screenNewFarmer() {
   // Read the tips once, right after the farmer finishes the questions.
   if (state.nfDone) {
     state.nfDone = false;
-    if (tips.length) setTimeout(() => say(`${t("nf_tips_title")}. ${tips.map((tp) => tp.text).join(" ")}`), 60);
+    const spoken = [soil && `${govText(soil.name)} — ${govText(soil.good_for)}`, ...tips.map((tp) => tp.text)].filter(Boolean);
+    if (spoken.length) setTimeout(() => say(`${t("nf_tips_title")}. ${spoken.join(" ")}`), 60);
   }
   root.querySelector(".nf-start").addEventListener("click", () => go("nfqa", { nfStep: 0 }));
   onCleanup(stopSpeaking);
@@ -1234,6 +1229,7 @@ function render() {
   const needsLand = ["results", "scheme", "skim", "ask", "review", "draft", "fertiliser"].includes(state.screen);
   if (needsLand && !state.plots.some((p) => p.area_acres > 0)) state.screen = "land";
   if (["scheme", "skim", "ask", "review", "draft"].includes(state.screen) && !rules.forms.schemes[state.scheme]) state.screen = "results";
+  if (state.screen === "newfarmer" && !nfComplete()) Object.assign(state, { screen: "nfqa", nfStep: 0 });
   const screen = (SCREENS[state.screen] || screenWelcome)();
   app.replaceChildren(header(), screen);
 }

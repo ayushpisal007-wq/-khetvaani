@@ -42,13 +42,8 @@ try {
   await answer("China", 600);
   check("17.3 village: obvious non-place ('China') re-asked", (await text()).includes("doesn't look like a village") && (await text()).includes("2/4"));
   await answer("Shirpur");
-  await answer("Indore", 600);
-  check("17.2 district: non-Maharashtra rejected, 36 tappable districts shown", (await text()).includes("Maharashtra district") && (await ev(`const f=document.querySelector('.fallback'); return !f.hidden && f.querySelectorAll('.choice').length`)) === 36);
-  await answer("Aurangabad", 2500);
-  check("17.2 district: old name -> canonical", (await stateOf()).answers.district === "Chhatrapati Sambhajinagar");
-  await click(".back");
-  await answer("Dhulle"); // STT slip within edit distance
-  check("17.2 district: near-miss accepted as Dhule", (await stateOf()).answers.district === "Dhule");
+  await answer("Indore");
+  check("20.1 district: free text accepted, no picker", (await stateOf()).answers.district === "Indore" && !(await ev(`return !!document.querySelector('.fallback')`)));
   await answer("12345", 600);
   check("mobile 12345 rejected, stays on 4/4", (await text()).includes("10 digits") && (await text()).includes("4/4"));
   await answer("nine eight double seven six five four three two one");

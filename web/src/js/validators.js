@@ -79,42 +79,6 @@ const normPlace = (s) =>
   String(s ?? "").toLowerCase().normalize("NFC")
     .replace(/[.,।!?'"]/g, "").replace(/\s+(district|dist|जिला|ज़िला|जिल्हा)$/u, "").replace(/\s+/g, " ").trim();
 
-function editDistance(a, b) {
-  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    let prev = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const tmp = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = tmp;
-    }
-  }
-  return row[b.length];
-}
-
-/**
- * Maharashtra district check (Phase 17.2). Matches the English/Marathi name or
- * an old-name alias exactly, or within edit distance 2 (1 for names of 4
- * letters or fewer) to absorb speech-to-text slips. If two districts are
- * equally close, nothing is guessed. Returns the canonical English name.
- */
-export function validateDistrict(value, districtEntries) {
-  const said = normPlace(value);
-  if (!said) return { valid: false, reason_key: "required" };
-  let best = null, bestD = Infinity, tie = false;
-  for (const e of districtEntries) {
-    for (const n of [e.name, e.name_mr, ...(e.aliases || [])]) {
-      const target = normPlace(n);
-      const dist = editDistance(said, target);
-      if (dist > (Math.min(said.length, target.length) <= 4 ? 1 : 2)) continue;
-      if (dist < bestD) { best = e; bestD = dist; tie = false; }
-      else if (dist === bestD && best !== e) tie = true;
-    }
-  }
-  return best && !tie ? { valid: true, canonical: best.name } : { valid: false, reason_key: "district_invalid" };
-}
-
 /** Villages can't be positively validated (600,000+); only reject obvious non-answers (Phase 17.3). */
 export function looksLikeObviouslyWrongPlace(value, blocklist) {
   const said = normPlace(value);

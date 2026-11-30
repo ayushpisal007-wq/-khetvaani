@@ -110,26 +110,27 @@ try {
   await click(".back");
   check("About -> back returns to Home", (await stateOf()).screen === "home");
 
-  // --- 14.2 New Farmer tile ---
+  // --- 20.2 New Farmer tile: mandatory Q&A first, then personalised results ---
   await click('.tile-btn[data-tile="newfarmer"]');
-  t = await text();
-  check("New Farmer: Soil Health Card scheme + how to get it", t.includes("Soil Health Card Scheme") && t.includes("every 2 years") && t.includes("Krishi Vigyan Kendra"));
-  check("New Farmer: 4 soil types", (await ev(`return document.querySelectorAll('.soil-list li').length`)) === 4 && t.includes("Black soil (regur)"));
-  check("P2: New Farmer: Farmer ID registration card with official link", t.includes("Register for your Farmer ID") && (await ev(`return !!document.querySelector('.farmer-id a[href="https://mhfr.agristack.gov.in"]')`)));
-  check("New Farmer: honest 'cannot test soil' note + portal link", t.includes("cannot take or test a soil sample") && (await ev(`return !!document.querySelector('a[href="https://soilhealth.dac.gov.in"]')`)));
-  // --- 17.1 optional Q&A, after the existing content ---
-  check("17.1 Q&A card sits after the soil types", t.indexOf("Tell us about your farm (optional)") > t.indexOf("Black soil (regur)"));
-  await click(".nf-start");
-  check("17.1 Q&A: question 1/6", (await text()).includes("How many years") && (await text()).includes("1/6"));
-  await page.answer("12 years");
+  check("20.2 New Farmer opens straight into question 1/6", (await stateOf()).screen === "nfqa" && (await text()).includes("How many years") && (await text()).includes("1/6"));
+  check("20.2 required question has no skip", !(await ev(`return !!document.querySelector('.extra')`)));
+  await page.answer("2 years");
   await page.answer("black soil"); // spoken choice
-  await click('.choice[data-opt="drip"]', 2500);
-  await click(".extra"); // skip fertilisers
+  await click('.choice[data-opt="rainfed"]', 2500);
+  await page.answer("Urea");
   await page.answer("Leaves turning yellow");
+  check("20.2 optional question shows skip", (await ev(`return !!document.querySelector('.extra')`)));
   await click(".extra"); // skip where they sell
   t = await text();
-  check("17.1 Q&A: back on New Farmer with answers listed, skipped ones absent", (await stateOf()).screen === "newfarmer" && t.includes("12 years") && t.includes("Black") && t.includes("Drip") && t.includes("Leaves turning yellow") && (await ev(`return document.querySelectorAll('.nf-answers li').length`)) === 4);
-  check("17.1 Q&A: saved on this phone, outside the profile answers", (await profile()).new_farmer?.soil_type === "black");
+  check("20.2 results: only the matching soil type", (await stateOf()).screen === "newfarmer" && (await ev(`return document.querySelectorAll('.soil-list li').length`)) === 1 && t.includes("Black soil (regur)"));
+  check("20.2 results: tips (rain-fed, new farmer, crop problem)", (await ev(`return document.querySelectorAll('.nf-tips li').length`)) === 3 && t.includes("Rain-fed only") && t.includes("New to farming") && t.includes("doesn't diagnose"));
+  check("20.2 results: what's next includes Weather", t.includes("What's next") && t.includes("Check today's weather"));
+  check("20.2 results: Soil Health Card + cannot-test note", t.includes("Soil Health Card Scheme") && t.includes("every 2 years") && t.includes("cannot take or test a soil sample"));
+  check("20.2 results: answers listed, skipped one absent", t.includes("2 years") && t.includes("Leaves turning yellow") && (await ev(`return document.querySelectorAll('.nf-answers li').length`)) === 5);
+  check("Q&A saved on this phone, outside the profile answers", (await profile()).new_farmer?.soil_type === "black");
+  await click(".back");
+  await click('.tile-btn[data-tile="newfarmer"]');
+  check("20.2 returning: answered farmer goes to results, not the questions", (await stateOf()).screen === "newfarmer");
   await click(".back");
 
   // --- 14.2 Weather tile (forecast mocked: no OpenWeatherMap key needed for this test) ---
