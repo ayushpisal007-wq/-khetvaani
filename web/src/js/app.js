@@ -19,7 +19,7 @@ const ADVANCE_DELAY_MS = 1500; // "✓ got it" pause before auto-advancing
 
 const freshState = () => ({
   lang: "hi", tts: true, screen: "welcome", scheme: null, askTotal: 0,
-  answers: {}, draft: {}, newFarmer: {}, plots: [], loan_amount: null, moneylender: false, landText: "",
+  answers: {}, draft: {}, newFarmer: {}, visitedFunds: false, visitedPesticides: false, plots: [], loan_amount: null, moneylender: false, landText: "",
 });
 // Farmer profile kept across app restarts (Phase 13.3) — on this device only, never a server.
 // Holds only what Profile + Land collect. Aadhaar, bank account, IFSC and PAN are never collected or stored.
@@ -32,6 +32,7 @@ function persistProfile() {
     lang: state.lang, tts: state.tts,
     answers: { name, village, district, mobile, ...(has_farmer_id ? { has_farmer_id } : {}), ...(farmer_id ? { farmer_id } : {}) },
     plots: state.plots, loan_amount: state.loan_amount, moneylender: state.moneylender, new_farmer: state.newFarmer,
+    visitedFunds: state.visitedFunds, visitedPesticides: state.visitedPesticides,
   }));
 }
 
@@ -43,6 +44,7 @@ if (!sessionSaved && savedProfile()) {
   Object.assign(state, {
     lang: p.lang ?? state.lang, tts: p.tts ?? state.tts, answers: { ...p.answers }, plots: p.plots || [],
     loan_amount: p.loan_amount ?? null, moneylender: !!p.moneylender, newFarmer: p.new_farmer || {}, screen: "home", narrate: true,
+    visitedFunds: !!p.visitedFunds, visitedPesticides: !!p.visitedPesticides,
   });
 }
 let rules = null;
@@ -694,7 +696,8 @@ function screenHome() {
     </section>`);
   let stopped = false;
   const open = (id) => {
-    if (id === "schemes") return go(schemesEntry());
+    if (id === "schemes") return go(schemesEntry(), { visitedFunds: true });
+    if (id === "pesticides") return go(id, { visitedPesticides: true });
     go(id);
   };
   root.querySelectorAll(".tile-btn").forEach((b) => b.addEventListener("click", () => { stopped = true; open(b.dataset.tile); }));
@@ -792,7 +795,7 @@ function screenNewFarmerQA() {
   const qs = rules.forms.new_farmer.interactive_questions;
   const i = Math.min(state.nfStep ?? 0, qs.length - 1);
   const q = qs[i];
-  const next = () => (i + 1 < qs.length ? go("nfqa", { nfStep: i + 1 }) : go("newfarmer", { nfStep: 0 }));
+  const next = () => (i + 1 < qs.length ? go("nfqa", { nfStep: i + 1 }) : go("newfarmer", { nfStep: 0, nfDone: true }));
   return questionView({
     id: "nf_" + q.id,
     step: i + 1,
@@ -805,8 +808,32 @@ function screenNewFarmerQA() {
     validate: (v) => (q.type === "choice" ? "" : errorText(validateRequired(v))),
     onAnswer: (v) => { state.newFarmer[q.id] = v; next(); },
     onBack: () => (i > 0 ? go("nfqa", { nfStep: i - 1 }) : go("newfarmer")),
-    extra: { label: t("skip"), onClick: () => { delete state.newFarmer[q.id]; next(); } },
+    extra: q.optional ? { label: t("skip"), onClick: () => { delete state.newFarmer[q.id]; next(); } } : undefined,
   });
+}
+
+// Phase 19.2: rule-based tips, one per answer that actually triggers a rule — no AI, no diagnosis.
+function nfTips() {
+  const a = state.newFarmer ?? {};
+  const tips = [];
+  const soil = rules.forms.new_farmer.soil_types.find((st) => st.id === a.soil_type);
+  if (soil) tips.push({ text: `${govText(soil.name)} — ${govText(soil.good_for)}` });
+  if (a.irrigation === "rainfed") tips.push({ text: t("nf_tip_rainfed"), go: "weather" });
+  const years = String(normalizeNumberWords(String(a.years_farming ?? ""), rules.keywords))
+    .replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d)).match(/\d+/);
+  if (years && Number(years[0]) < 3) tips.push({ text: t("nf_tip_new") });
+  if (!isEmpty(a.crop_problems)) tips.push({ text: t("nf_tip_problems"), go: "pesticides" });
+  return tips;
+}
+
+// Phase 19.3: only the next steps that still apply; Weather is always relevant.
+function nfNextSteps() {
+  return [
+    !state.answers.farmer_id && { key: "nf_next_farmer_id", scroll: ".farmer-id" },
+    !state.visitedFunds && { key: "nf_next_funds", go: "funds" },
+    !state.visitedPesticides && { key: "nf_next_pesticides", go: "pesticides" },
+    { key: "nf_next_weather", go: "weather" },
+  ].filter(Boolean);
 }
 
 function screenNewFarmer() {
@@ -814,6 +841,8 @@ function screenNewFarmer() {
   const nfAnswered = nf.interactive_questions.filter((q) => !isEmpty(state.newFarmer?.[q.id]));
   const gov = rules.forms.govt_integration_maharashtra;
   const shc = nf.soil_health_card;
+  const tips = nfAnswered.length ? nfTips().slice(0, 4) : [];
+  const steps = nfAnswered.length ? nfNextSteps() : [];
   const root = el(`
     <button class="link back">← ${t("home")}</button>
     <h2>🌱 ${t("tile_newfarmer")}</h2>
@@ -844,7 +873,30 @@ function screenNewFarmer() {
       <p class="muted">${t("nf_qa_intro", { n: nf.interactive_questions.length })}</p>
       ${nfAnswered.length ? `<ul class="checklist nf-answers">${nfAnswered.map((q) => `<li><b>${esc(pick(q.question))}</b><br>${esc(nfShown(q, state.newFarmer[q.id]))}</li>`).join("")}</ul>` : ""}
       <button class="primary nf-start">${t(nfAnswered.length ? "nf_qa_redo" : "nf_qa_start")}</button>
-    </section>`);
+    </section>
+    ${tips.length ? `
+      <section class="card nf-tips">
+        <h3>💡 ${t("nf_tips_title")}</h3>
+        <ul class="checklist">${tips.map((tp, i) => `<li>${tp.go ? `<button class="link nf-go" data-tip="${i}">${esc(tp.text)} →</button>` : esc(tp.text)}</li>`).join("")}</ul>
+      </section>` : ""}
+    ${nfAnswered.length ? `
+      <section class="card nf-next">
+        <h3>➡️ ${t("nf_next_title")}</h3>
+        <div class="choices">${steps.map((st, i) => `<button class="choice nf-step" data-step="${i}">${t(st.key)}</button>`).join("")}</div>
+      </section>` : ""}`);
+  const tipGo = (to) => (to === "pesticides" ? go(to, { visitedPesticides: true }) : go(to));
+  root.querySelectorAll(".nf-go").forEach((b) => b.addEventListener("click", () => tipGo(tips[b.dataset.tip].go)));
+  root.querySelectorAll(".nf-step").forEach((b) => b.addEventListener("click", () => {
+    const st = steps[b.dataset.step];
+    if (st.scroll) return root.querySelector(st.scroll)?.scrollIntoView({ behavior: "smooth" });
+    if (st.go === "funds") return go(schemesEntry(), { visitedFunds: true });
+    tipGo(st.go);
+  }));
+  // Read the tips once, right after the farmer finishes the questions.
+  if (state.nfDone) {
+    state.nfDone = false;
+    if (tips.length) setTimeout(() => say(`${t("nf_tips_title")}. ${tips.map((tp) => tp.text).join(" ")}`), 60);
+  }
   root.querySelector(".nf-start").addEventListener("click", () => go("nfqa", { nfStep: 0 }));
   onCleanup(stopSpeaking);
   root.querySelector(".back").addEventListener("click", () => go("home"));

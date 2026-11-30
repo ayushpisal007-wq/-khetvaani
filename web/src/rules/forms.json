@@ -900,6 +900,7 @@
       },
       {
         "id": "crop_problems",
+        "optional": true,
         "type": "text",
         "skippable": true,
         "question": {
@@ -910,6 +911,7 @@
       },
       {
         "id": "sells_produce_at",
+        "optional": true,
         "type": "text",
         "skippable": true,
         "question": {
