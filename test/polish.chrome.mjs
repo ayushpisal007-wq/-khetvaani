@@ -56,7 +56,7 @@ try {
   await send("Page.navigate", { url: BASE });
   await sleep(1200);
 
-  const screens = ["welcome", "profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "nfqa", "weather"];
+  const screens = ["welcome", "profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "nfqa", "weather", "about"];
   for (const width of [360, 480]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 760, deviceScaleFactor: 2, mobile: true });
   for (const lang of ["en", "hi", "mr"]) {

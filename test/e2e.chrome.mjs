@@ -23,7 +23,7 @@ try {
   await page.waitForScreen();
 
   check("welcome shows real logo", await ev(`return ${$(".hero-logo")}.naturalWidth > 0 && ${$(".emblem")}.naturalWidth > 0`));
-  check("engine badge + disclosure moved behind 'About this build' (not on screen)", (await ev(`return !!document.querySelector('details.about-build .stt-badge') && !document.querySelector('details.about-build').open`)));
+  check("engine badge + disclosure not on the main screen (About screen only)", !(await ev(`return !!document.querySelector('.stt-badge')`)) && (await ev(`return !!document.querySelector('.about-link')`)));
   check("welcome offers 3 languages", (await ev(`return document.querySelectorAll('.lang-card').length`)) === 3);
   await click('.lang-card[data-lang="en"]');
   await click(".tts"); // Read aloud off
@@ -216,7 +216,7 @@ try {
   await click(".readback");
   check("Read it back respects Read aloud off", (await ev(`return !${$("#toast")}.hidden`)));
   // Phase 9 check: each screen re-renders in all three languages with different text.
-  for (const screen of ["profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "nfqa", "weather"]) {
+  for (const screen of ["profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "nfqa", "weather", "about"]) {
     const seen = [];
     for (const lang of ["en", "hi", "mr"]) {
       await ev(`const s=JSON.parse(sessionStorage.getItem('khetvaani_state')); Object.assign(s,{lang:${JSON.stringify(lang)},screen:${JSON.stringify(screen)},scheme:'kcc'}); s.answers.farmer_id = s.answers.farmer_id || 'MH-1'; if (${JSON.stringify(screen)}==='profile') s.answers={}; sessionStorage.setItem('khetvaani_state',JSON.stringify(s)); location.reload()`).catch(() => {});

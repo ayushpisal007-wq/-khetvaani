@@ -342,3 +342,7 @@ extending the data files.
 - 17.1: optional 6-question Q&A on the New Farmer tile (after the existing content), same ask/listen/confirm/advance flow, every question skippable, saved on this phone only. Nothing is diagnosed or sold.
 - Note: the brief said this data already existed in forms.json/validators.js; it didn't, so it was added here.
 - Tests: `test/places.test.mjs` + new checks in the e2e and Phase 13-14 suites.
+
+## Phase 18 — About screen (done)
+- 18.1: "ⓘ About KhetVaani" in the footer (Welcome + Home) opens an About screen: the problem, 5 reasons for voice, what this build is (hackathon, live speech engine + why-not-Wispr disclosure, rule-based logic from official scheme pages), and what it does NOT do. Team section appears once `TEAM_NAME` in app.js is set. Replaces the old footer "About this build" dropdown. v0.18.
+- 18.2: keep-awake ping is set up by the team on cron-job.org (every 10 min to https://khetvaani.onrender.com/). No code change.

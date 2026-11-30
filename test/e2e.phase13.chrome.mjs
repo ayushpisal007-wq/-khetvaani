@@ -21,7 +21,7 @@ try {
   await page.waitForScreen();
 
   // --- 13.1 badge --------------------------------------------------------
-  check("'About this build' holds the speech-engine badge", /Speech engine|आवाज़ इंजन|आवाज इंजिन/.test(await ev(`return ${$("details.about-build")}.textContent`)));
+  check("About link on Welcome", (await ev(`return !!document.querySelector('.about-link')`)));
   const provider = await ev(`return fetch('/api/stt-provider').then(r => r.json())`);
   check("GET /api/stt-provider names the provider", ["openai", "wispr"].includes(provider.provider));
 
@@ -37,7 +37,7 @@ try {
   await send("Page.reload");
   await page.waitForScreen();
   check("service worker controls the page after reload", await ev(`return !!navigator.serviceWorker.controller`));
-  const cached = await ev(`return caches.open('khetvaani-v5').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
+  const cached = await ev(`return caches.open('khetvaani-v6').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
   check("app shell + all rules files cached", ["/", "/js/app.js", "/rules/forms.json", "/rules/eligibility.json", "/assets/logo.webp"].every((p) => cached.includes(p)));
 
   // Offline: the whole app (with scheme data) still loads.
@@ -102,9 +102,13 @@ try {
   // --- 14.4 honest hackathon framing ---
   t = await text();
   check("footer: hackathon line + version", t.includes("Built for the Scaler × Wispr Flow Hackathon · Round 2") && /v0\.\d+/.test(t));
-  await click("details.about-build summary");
+  await click(".about-link");
   t = await text();
+  check("18.1 About: problem, 5 voice reasons, build + rules, limits", (await stateOf()).screen === "about" && t.includes("The problem") && (await ev(`return document.querySelectorAll('.card')[1].querySelectorAll('li').length`)) === 5 && t.includes("official government scheme pages") && t.includes("never submits an application") && t.includes("does not diagnose"));
+  check("18.1 About: no Team section until a team name is set", !(await ev(`return [...document.querySelectorAll('h3')].some((h) => h.textContent === 'Team')`)));
   check("'About this build' opens: engine badge + why-not-Wispr disclosure", t.includes("Speech engine:") && t.includes("didn't get one"));
+  await click(".back");
+  check("About -> back returns to Home", (await stateOf()).screen === "home");
 
   // --- 14.2 New Farmer tile ---
   await click('.tile-btn[data-tile="newfarmer"]');

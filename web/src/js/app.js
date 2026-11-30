@@ -343,18 +343,40 @@ function header() {
 }
 
 // ---------- footer: honest hackathon framing (Phase 14.4) ----------
-const APP_VERSION = "v0.14";
+const APP_VERSION = "v0.18";
+const TEAM_NAME = ""; // shortcut: set once the team name is known; the About screen hides the Team line until then
 const appFooter = () => `
   <footer class="app-footer">
-    <details class="about-build">
-      <summary>ⓘ ${t("about_build")}</summary>
-      ${engineBadge()}
-      ${sttEngine() !== "wispr" ? `<p class="disclosure">${t("stt_disclosure")}</p>` : ""}
-    </details>
+    <button class="link about-link">ⓘ ${t("about_title")}</button>
     <p class="hackathon">${t("hackathon_line")} · ${APP_VERSION}</p>
   </footer>`;
 
 // ---------- screens ----------
+// Phase 18.1: About screen. Every claim here must match what the build actually does.
+function screenAbout() {
+  const titled = (key) => { const [h, b] = t(key).split("|"); return `<li><b>${esc(h)}</b> — ${esc(b)}</li>`; };
+  const root = el(`
+    <button class="link back">← ${t("back")}</button>
+    <h2>ⓘ ${t("about_title")}</h2>
+    <section class="card"><h3>${t("about_problem_h")}</h3><p>${t("about_problem")}</p></section>
+    <section class="card"><h3>${t("about_voice_h")}</h3>
+      <ul class="checklist">${[1, 2, 3, 4, 5].map((n) => titled("about_voice_" + n)).join("")}</ul></section>
+    <section class="card about-this-build"><h3>${t("about_build_h")}</h3>
+      <p>${t("about_build_p")}</p>
+      ${engineBadge()}
+      ${sttEngine() !== "wispr" ? `<p class="disclosure">${t("stt_disclosure")}</p>` : ""}
+      <p>${t("about_rules")}</p></section>
+    <section class="card"><h3>${t("about_limits_h")}</h3>
+      <ul class="checklist">${t("about_limits").split("|").map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
+    ${TEAM_NAME ? `<section class="card"><h3>${t("about_team_h")}</h3><p>${esc(TEAM_NAME)}</p></section>` : ""}
+    <p class="hackathon">${t("hackathon_line")} · ${APP_VERSION}</p>`);
+  root.querySelector(".back").addEventListener("click", () => go(state.aboutFrom || "home"));
+  return root;
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".about-link")) go("about", { aboutFrom: state.screen === "about" ? state.aboutFrom : state.screen });
+});
+
 function screenWelcome() {
   const root = el(`
     <section class="welcome">
@@ -1147,7 +1169,7 @@ function screenFertiliser() {
 
 const SCREENS = {
   welcome: screenWelcome, profile: screenProfile, home: screenHome,
-  weather: screenWeather, pesticides: screenPesticides, newfarmer: screenNewFarmer, nfqa: screenNewFarmerQA, farmerid: screenFarmerId, land: screenLand, results: screenResults,
+  weather: screenWeather, pesticides: screenPesticides, about: screenAbout, newfarmer: screenNewFarmer, nfqa: screenNewFarmerQA, farmerid: screenFarmerId, land: screenLand, results: screenResults,
   scheme: screenScheme, skim: screenSkim, ask: screenAsk, review: screenReview,
   draft: screenDraft, fertiliser: screenFertiliser,
 };
