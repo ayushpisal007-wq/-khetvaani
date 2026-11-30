@@ -9,6 +9,21 @@
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/logo-icon.webp">
+<!-- Fetch every module and rule file in one wave instead of three (each wave costs a round trip on rural 4G). -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/voice.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/landParser.js">
+<link rel="modulepreload" href="js/eligibilityEngine.js">
+<link rel="modulepreload" href="js/fertiliserCalculator.js">
+<link rel="modulepreload" href="js/validators.js">
+<link rel="modulepreload" href="js/weatherAdvice.js">
+<link rel="preload" as="fetch" crossorigin href="rules/keywords.json">
+<link rel="preload" as="fetch" crossorigin href="rules/crops.json">
+<link rel="preload" as="fetch" crossorigin href="rules/eligibility.json">
+<link rel="preload" as="fetch" crossorigin href="rules/fertiliser_prices.json">
+<link rel="preload" as="fetch" crossorigin href="rules/forms.json">
+<link rel="preload" as="fetch" crossorigin href="api/stt-provider">
 <style>
   /* White + green, taken from the logo: deep green ring, leaf green, wheat gold. */
   :root {

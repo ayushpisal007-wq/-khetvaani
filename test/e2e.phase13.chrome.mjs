@@ -37,7 +37,7 @@ try {
   await send("Page.reload");
   await page.waitForScreen();
   check("service worker controls the page after reload", await ev(`return !!navigator.serviceWorker.controller`));
-  const cached = await ev(`return caches.open('khetvaani-v2').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
+  const cached = await ev(`return caches.open('khetvaani-v3').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
   check("app shell + all rules files cached", ["/", "/js/app.js", "/rules/forms.json", "/rules/eligibility.json", "/assets/logo.webp"].every((p) => cached.includes(p)));
 
   // Offline: the whole app (with scheme data) still loads.
