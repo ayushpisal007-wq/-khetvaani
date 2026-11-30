@@ -33,6 +33,13 @@ const LOCALE = { hi: "hi-IN", en: "en-IN", mr: "mr-IN" };
 
 // ---------- TTS ----------
 let currentSpeech = null;
+// The header's "Read aloud" switch, enforced here — the only place speech is produced —
+// so no screen can speak with it off. `force` is for an explicit Listen tap.
+let ttsEnabled = true;
+export function setTtsEnabled(on) {
+  ttsEnabled = !!on;
+  if (!ttsEnabled) stopSpeaking();
+}
 
 export function stopSpeaking() {
   currentSpeech?.cancel();
@@ -48,9 +55,9 @@ const findVoice = (voices, lang) => voices.find((v) => v.lang.replace("_", "-").
  * show the text prominently instead. Marathi falls back to a Hindi voice
  * (same script) because few devices ship a Marathi one.
  */
-export function speak(text, lang, onDone = () => {}) {
+export function speak(text, lang, onDone = () => {}, { force = false } = {}) {
   stopSpeaking();
-  if (!window.speechSynthesis || !text) {
+  if (!window.speechSynthesis || !text || (!ttsEnabled && !force)) {
     setTimeout(onDone, 0);
     return true;
   }
@@ -97,6 +104,7 @@ export function listen({ lang, silenceMs = 1500, maxWaitMs = 8000, onInterim = (
 function listenViaBrowser({ lang, silenceMs, maxWaitMs, onInterim }) {
   const rec = new BrowserRecognition();
   rec.lang = LOCALE[lang];
+  console.debug("[KhetVaani STT] browser recognition, lang=%s", rec.lang);
   rec.continuous = true;
   rec.interimResults = true;
   let text = "";
@@ -197,6 +205,7 @@ function listenViaServer({ lang, silenceMs, maxWaitMs, onState }) {
     const form = new FormData();
     form.append("audio", new Blob(chunks, { type }), type.includes("mp4") ? "recording.mp4" : "recording.webm");
     form.append("lang", lang);
+    console.debug("[KhetVaani STT] sending to /api/stt, lang=%s", lang);
     try {
       const res = await fetch("/api/stt", { method: "POST", body: form });
       const body = await res.json().catch(() => ({}));

@@ -4,12 +4,12 @@
  * State lives on the device only — sessionStorage for the visit, localStorage for the
  * farmer profile (Phase 13.3) — nothing goes to a server (PRD 9.4 / F13).
  */
-import { parseLandUtterance, totalLandAcres } from "./landParser.js";
+import { parseLandUtterance, totalLandAcres, normalizeNumberWords } from "./landParser.js";
 import { evaluateEligibility, calculateMoneylenderSaving, pmfbyPremiumForPlot } from "./eligibilityEngine.js";
 import { calculateFertiliserPlan } from "./fertiliserCalculator.js";
 import { validateMobile, validateRequired, validateSchemeFields } from "./validators.js";
 import { LANGS, STRINGS, SAMPLE_SENTENCE, SCHEME_TEXT } from "./i18n.js";
-import { listen, speak, stopSpeaking, matchChoice, checkServerStt, sttEngine } from "./voice.js";
+import { listen, speak, stopSpeaking, matchChoice, checkServerStt, sttEngine, setTtsEnabled } from "./voice.js";
 import { weatherAdvice } from "./weatherAdvice.js";
 
 const STORE_KEY = "khetvaani_state";
@@ -27,10 +27,10 @@ const PROFILE_KEY = "khetvaani_profile_v1";
 const savedProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch { return null; } };
 function persistProfile() {
   if (PROFILE_FIELDS.some((f) => !String(state.answers[f] ?? "").trim())) return;
-  const { name, village, district, mobile, has_farmer_id } = state.answers;
+  const { name, village, district, mobile, has_farmer_id, farmer_id } = state.answers;
   localStorage.setItem(PROFILE_KEY, JSON.stringify({
     lang: state.lang, tts: state.tts,
-    answers: { name, village, district, mobile, ...(has_farmer_id ? { has_farmer_id } : {}) },
+    answers: { name, village, district, mobile, ...(has_farmer_id ? { has_farmer_id } : {}), ...(farmer_id ? { farmer_id } : {}) },
     plots: state.plots, loan_amount: state.loan_amount, moneylender: state.moneylender,
   }));
 }
@@ -101,10 +101,17 @@ function say(text, done = () => {}, { fromButton = false } = {}) {
     setTimeout(done, 0);
     return;
   }
-  if (!speak(text, state.lang, done)) toast(t("no_voice"));
+  if (!speak(text, state.lang, done, { force: fromButton })) toast(t("no_voice"));
 }
 
 const toDigits = (s) => String(s).replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d)).replace(/[^\d]/g, "");
+// Speech-to-text returns numbers as digits, Devanagari digits or words ("nine eight…", "नौ आठ…",
+// "double seven"); all of them become plain digits here (P0: the phone step stalled on words).
+const REPEAT_WORDS = { double: 2, triple: 3, "डबल": 2, "ट्रिपल": 3 };
+function spokenDigits(raw) {
+  const expanded = String(raw).replace(/(?<![\p{L}\p{M}])(double|triple|डबल|ट्रिपल)\s+(\S+)/giu, (_, w, d) => Array(REPEAT_WORDS[w.toLowerCase()]).fill(d).join(" "));
+  return toDigits(normalizeNumberWords(expanded, rules.keywords));
+}
 // "My name is Ramesh" / "मेरा नाम रमेश है" / "माझे नाव रमेश आहे" -> "Ramesh"
 const FILLER_START = /^(my name is|my name's|i am|i'm|i live in|my village is|my district is|it is|it's|मेरा नाम|मेरा गांव|मेरा गाँव|मेरा जिला|माझे नाव|माझं नाव|माझे गाव|माझं गाव|माझा जिल्हा)\s+/i;
 const FILLER_END = /\s+(है|हैं|आहे)$/;
@@ -149,7 +156,7 @@ const engineBadge = () => `<p class="stt-badge" data-engine="${sttEngine()}">�
  * auto-advances after ADVANCE_DELAY_MS. Invalid answers re-prompt the same
  * question. The mic button redoes the answer; typing always works too.
  */
-function questionView({ id, step, total, label, type = "text", options = [], validate, onAnswer, onBack }) {
+function questionView({ id, step, total, label, type = "text", options = [], validate, onAnswer, onBack, placeholder, extra }) {
   const isNumber = type === "number" || id === "mobile";
   const root = el(`
     <section class="ask" data-state="idle">
@@ -164,7 +171,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
       ${type === "choice" ? `<div class="choices">${options.map((o) => `<button class="choice" data-opt="${esc(o)}">${esc(optionLabel(o))}</button>`).join("")}</div>` : ""}
       <div class="answer-row">
         <label class="sr-only" for="answer">${esc(label)}</label>
-        <input id="answer" class="answer" type="text" inputmode="${isNumber ? "numeric" : "text"}" placeholder="${esc(t("type_here"))}" autocomplete="off">
+        <input id="answer" class="answer" type="text" inputmode="${isNumber ? "numeric" : "text"}" placeholder="${esc(placeholder ?? t("type_here"))}" autocomplete="off">
         <button class="send" aria-label="${esc(t("send"))}">✓</button>
       </div>
       <p class="error" aria-live="assertive"></p>
@@ -172,6 +179,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
         <button class="mic-fab" aria-label="${esc(t("tap_mic"))}">${MIC_SVG}</button>
         <p class="state" aria-live="polite">${t("tap_mic")}</p>
       </div>
+      ${extra ? `<button class="ghost extra">${esc(extra.label)}</button>` : ""}
       ${onBack ? `<button class="link back">← ${t("back")}</button>` : ""}
     </section>`);
   const section = root.querySelector(".ask");
@@ -189,7 +197,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
 
   const toValue = (raw) => {
     if (type === "choice") return matchChoice(raw, options, optionLabel);
-    if (isNumber) return toDigits(raw);
+    if (isNumber) return spokenDigits(raw);
     return cleanText(raw);
   };
   const shown = (v) => (type === "choice" ? optionLabel(v) : v);
@@ -246,6 +254,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
   root.querySelector(".listen").addEventListener("click", () => { stopAll(); say(label, () => {}, { fromButton: true }); });
   root.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => submit(b.dataset.opt)));
   root.querySelector(".back")?.addEventListener("click", onBack);
+  root.querySelector(".extra")?.addEventListener("click", () => { stopAll(); extra.onClick(); });
   input.addEventListener("keydown", (e) => {
     if (session) { session.cancel(); session = null; setState("idle", t("tap_mic")); }
     if (e.key === "Enter") submit(input.value);
@@ -254,7 +263,7 @@ function questionView({ id, step, total, label, type = "text", options = [], val
     state.draft[id] = input.value;
     save();
     // Live mobile check (PRD F3).
-    const digits = toDigits(input.value);
+    const digits = spokenDigits(input.value);
     errorEl.textContent = id === "mobile" && digits.length >= 10 ? errorText(validateMobile(digits)) : "";
   });
 
@@ -314,6 +323,7 @@ function header() {
   }));
   h.querySelector(".tts").addEventListener("change", (e) => {
     state.tts = e.target.checked;
+    setTtsEnabled(state.tts);
     if (!state.tts) stopSpeaking();
     save();
   });
@@ -333,8 +343,11 @@ function header() {
 const APP_VERSION = "v0.14";
 const appFooter = () => `
   <footer class="app-footer">
-    ${engineBadge()}
-    ${sttEngine() !== "wispr" ? `<p class="disclosure">${t("stt_disclosure")}</p>` : ""}
+    <details class="about-build">
+      <summary>ⓘ ${t("about_build")}</summary>
+      ${engineBadge()}
+      ${sttEngine() !== "wispr" ? `<p class="disclosure">${t("stt_disclosure")}</p>` : ""}
+    </details>
     <p class="hackathon">${t("hackathon_line")} · ${APP_VERSION}</p>
   </footer>`;
 
@@ -558,8 +571,6 @@ function screenResults() {
   const acres = totalLandAcres(state.plots);
   // Maharashtra govt-integration content (forms.json). Each card only renders if its data exists.
   const gov = rules.forms.govt_integration_maharashtra;
-  // The data file asks in en/hi; Marathi uses our own translation of the same question.
-  const fidQuestion = gov?.farmer_id?.question?.[state.lang] ?? t("farmer_id_q");
   const root = el(`
     <section class="card summary">
       <div class="summary-head">
@@ -572,17 +583,16 @@ function screenResults() {
       </div>
       <ul class="plot-list">${state.plots.map((p) => `<li><b>${p.area_acres} ${t("acres")}</b> ${esc(cropLabel(p.crop))} <span class="tag ${p.tenure}">${t(p.tenure)}</span></li>`).join("")}</ul>
       <p class="total">${t("total_land")}: <b>${acres} ${t("acres")}</b>${state.loan_amount ? ` · ${t("loan_needed")}: <b>₹${inr(state.loan_amount)}</b>` : ""}</p>
+      ${a.farmer_id ? `<p class="muted">🪪 ${t("farmer_id_on_file", { id: esc(a.farmer_id) })}</p>` : ""}
       <button class="link edit-land">✏️ ${t("edit_land")}</button>
     </section>
-    ${gov?.farmer_id ? `
+    ${gov?.farmer_id && state.answers.has_farmer_id === "no" ? `
       <section class="card farmer-id">
-        <h3>🪪 ${esc(fidQuestion)}</h3>
-        <p class="muted">${esc(govText(gov.farmer_id.name))}</p>
-        <div class="choices">
-          <button class="choice fid" data-v="yes">${t("yes")}</button>
-          <button class="choice fid" data-v="no">${t("no")}</button>
-        </div>
-        <div class="fid-body" aria-live="polite"></div>
+        <h3>🪪 ${t("farmer_id_missing_title")}</h3>
+        <p>${esc(govText(gov.farmer_id.why_it_matters))}</p>
+        ${govList(gov.farmer_id.if_no_next_steps, "ol")}
+        ${govLink(gov.farmer_id)}
+        ${govSource(gov.farmer_id)}
       </section>` : ""}
     ${saving ? `<section class="banner">💰 ${t("saving_banner", { amount: inr(saving) })}</section>` : ""}
     ${betaNote()}
@@ -599,43 +609,9 @@ function screenResults() {
         <p class="field-q">${esc(govText(gov.maha_dbt_portal.name))}</p>
         <p>${esc(govText(gov.maha_dbt_portal.use_for))}</p>
         ${govLink(gov.maha_dbt_portal)}
-      </section>` : ""}
-    <section class="card fert-card">
-      <h3>🌱 ${t("fert_card_title")}</h3>
-      <p>${t("fert_card_body")}</p>
-      <button class="ghost fert">${t("open_fert")} →</button>
-    </section>`);
+      </section>` : ""}`);
   root.querySelectorAll(".open").forEach((b) => b.addEventListener("click", () => go("scheme", { scheme: b.dataset.id })));
-  root.querySelector(".fert").addEventListener("click", () => go("fertiliser"));
   root.querySelector(".edit-land").addEventListener("click", () => go("land"));
-
-  // Farmer ID: tap Yes/No or answer by voice right after the summary is read.
-  const fidBody = root.querySelector(".fid-body");
-  const showFarmerId = () => {
-    if (!fidBody) return;
-    const v = state.answers.has_farmer_id;
-    root.querySelectorAll(".fid").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-    const fid = gov.farmer_id;
-    fidBody.innerHTML = v === "no"
-      ? `<p>${esc(govText(fid.why_it_matters))}</p>${govList(fid.if_no_next_steps, "ol")}${govLink(fid)}${govSource(fid)}${state.lang === "mr" ? `<p class="beta">ℹ️ ${t("mr_beta")}</p>` : ""}`
-      : v === "yes" ? `<p class="ok-note">✓ ${t("farmer_id_yes")}</p>` : "";
-  };
-  const setFarmerId = (v) => { state.answers.has_farmer_id = v; save(); showFarmerId(); };
-  root.querySelectorAll(".fid").forEach((b) => b.addEventListener("click", () => { fidSession?.cancel(); setFarmerId(b.dataset.v); }));
-  let fidSession = null;
-  onCleanup(() => fidSession?.cancel());
-  const askFarmerId = () => {
-    if (!gov?.farmer_id || state.answers.has_farmer_id) return;
-    say(fidQuestion, () => {
-      const s = (fidSession = listen({ lang: state.lang, maxWaitMs: 8000 }));
-      s.result.then((r) => {
-        if (fidSession !== s || !r.text) return;
-        const v = matchChoice(r.text, ["yes", "no"], optionLabel);
-        if (v) setFarmerId(v);
-      });
-    });
-  };
-  showFarmerId();
 
   // Summary brief, spoken once on arrival.
   const speech = [
@@ -644,7 +620,7 @@ function screenResults() {
     saving ? t("saving_banner", { amount: inr(saving) }) : "",
   ].join(" ");
   onCleanup(stopSpeaking);
-  setTimeout(() => say(speech, askFarmerId), 60);
+  setTimeout(() => say(speech), 60);
   return root;
 }
 
@@ -678,14 +654,14 @@ function screenHome() {
     <section class="home">
       <p class="eyebrow">${t("namaste", { name: esc(name) })}</p>
       <h2>${t("home_q")}</h2>
-      <div class="tiles">
+      <div class="home-grid">
         ${TILES.map((tl) => `<button class="tile-btn" data-tile="${tl.id}"><span class="tile-icon" aria-hidden="true">${tl.icon}</span><span class="tile-label">${t("tile_" + tl.id)}</span><span class="tile-sub">${t("tile_" + tl.id + "_sub")}</span></button>`).join("")}
       </div>
       ${appFooter()}
     </section>`);
   let stopped = false;
   const open = (id) => {
-    if (id === "schemes") return go(state.plots.some((p) => p.area_acres > 0) ? "results" : "land");
+    if (id === "schemes") return go(schemesEntry());
     go(id);
   };
   root.querySelectorAll(".tile-btn").forEach((b) => b.addEventListener("click", () => { stopped = true; open(b.dataset.tile); }));
@@ -714,10 +690,25 @@ function screenHome() {
 
 function screenPesticides() {
   const gov = rules.forms.govt_integration_maharashtra;
+  const hasLand = state.plots.some((p) => p.area_acres > 0);
+  const plan = hasLand ? calculateFertiliserPlan(state.plots, rules.crops, rules.prices) : null;
   const root = el(`
     <button class="link back">← ${t("home")}</button>
     <h2>🧴 ${t("tile_pesticides")}</h2>
     ${betaNote()}
+    <section class="card fert-card">
+      <h3>🌱 ${t("fert_card_title")}</h3>
+      ${plan ? `
+        <div class="tiles">
+          <div class="tile"><b>${plan.totals.urea_bags}</b><span>${t("urea")}</span></div>
+          <div class="tile"><b>${plan.totals.dap_bags}</b><span>${t("dap")}</span></div>
+          <div class="tile"><b>${plan.totals.mop_bags}</b><span>${t("mop")}</span></div>
+        </div>
+        <p class="big-num">${t("est_cost")}: ₹${inr(plan.totals.estimated_cost_inr)}</p>
+        <button class="ghost fert">${t("open_fert")} →</button>` : `
+        <p>${t("fert_needs_land")}</p>
+        <button class="ghost add-land">${t("land_title")} →</button>`}
+    </section>
     ${gov?.pesticide_prescription ? `
       <section class="card">
         <h3>🧴 ${t("pesticide_title")}</h3>
@@ -731,11 +722,39 @@ function screenPesticides() {
         ${govSource(gov.pesticide_prescription)}
       </section>` : ""}`);
   root.querySelector(".back").addEventListener("click", () => go("home"));
+  root.querySelector(".fert")?.addEventListener("click", () => go("fertiliser"));
+  root.querySelector(".add-land")?.addEventListener("click", () => go("land"));
   return root;
+}
+
+// Funds & Schemes opens behind a one-time Farmer ID question (P2.7). Format check only —
+// nothing is verified, and this is never an Aadhaar number.
+const FARMER_ID_FORMAT = /^[A-Za-z0-9][A-Za-z0-9 \/-]{3,29}$/;
+const schemesEntry = () =>
+  !state.answers.farmer_id && !state.answers.has_farmer_id ? "farmerid"
+  : state.plots.some((p) => p.area_acres > 0) ? "results" : "land";
+
+function screenFarmerId() {
+  const fid = rules.forms.govt_integration_maharashtra.farmer_id;
+  const after = () => go(state.plots.some((p) => p.area_acres > 0) ? "results" : "land");
+  return questionView({
+    id: "farmer_id",
+    step: 1,
+    total: 1,
+    label: fid.question?.[state.lang] ?? t("farmer_id_enter"),
+    placeholder: fid.demo_example_placeholder?.[state.lang] ?? t("farmer_id_placeholder"),
+    validate: (v) => (FARMER_ID_FORMAT.test(String(v).trim()) ? "" : t("err_farmer_id")),
+    onAnswer: (v) => {
+      Object.assign(state.answers, { farmer_id: String(v).trim().toUpperCase(), has_farmer_id: "yes" });
+      after();
+    },
+    extra: { label: t("no_farmer_id"), onClick: () => { state.answers.has_farmer_id = "no"; after(); } },
+  });
 }
 
 function screenNewFarmer() {
   const nf = rules.forms.new_farmer;
+  const gov = rules.forms.govt_integration_maharashtra;
   const shc = nf.soil_health_card;
   const root = el(`
     <button class="link back">← ${t("home")}</button>
@@ -750,6 +769,14 @@ function screenNewFarmer() {
       <button class="ghost listen">${SPEAKER} ${t("listen")}</button>
     </section>
     <div class="note-box not-built"><p>ℹ️ ${esc(govText(nf.not_built))}</p></div>
+    ${gov?.farmer_id ? `
+      <section class="card farmer-id">
+        <h3>🪪 ${t("register_farmer_id")}</h3>
+        <p class="muted">${esc(govText(gov.farmer_id.name))}</p>
+        <p>${esc(govText(gov.farmer_id.why_it_matters))}</p>
+        ${govList(gov.farmer_id.if_no_next_steps, "ol")}
+        ${govLink(gov.farmer_id)}
+      </section>` : ""}
     <section class="card">
       <h3>${t("soil_types")}</h3>
       <ul class="soil-list">${nf.soil_types.map((st) => `<li><b>${esc(govText(st.name))}</b> — ${esc(govText(st.good_for))}</li>`).join("")}</ul>
@@ -920,12 +947,13 @@ function screenReview() {
   const setValue = (f, raw) => {
     const c = catalogue()[f];
     if (f === "loan_amount") {
-      const n = parseFloat(toDigits(raw));
+      // "fifty thousand" / "50 हज़ार" / "50000": reuse the land parser's money reading.
+      const n = parseLandUtterance(String(raw), rules.keywords, rules.crops).loan_amount ?? parseFloat(spokenDigits(raw));
       state.loan_amount = Number.isFinite(n) ? n : null;
     } else if (c.type === "choice") {
       state.answers[f] = matchChoice(raw, c.options, optionLabel) || "";
     } else {
-      state.answers[f] = c.type === "number" ? toDigits(raw) : String(raw);
+      state.answers[f] = c.type === "number" ? spokenDigits(raw) : String(raw);
     }
     save();
   };
@@ -1070,13 +1098,13 @@ function screenFertiliser() {
   onCleanup(stopSpeaking);
   root.querySelector(".listen").addEventListener("click", () =>
     say(`${t("shopping_list")}. ${bagsLine(plan.totals)}. ${costLine}. ${facts.join(" ")}`, () => {}, { fromButton: true }));
-  root.querySelector(".back").addEventListener("click", () => go("results"));
+  root.querySelector(".back").addEventListener("click", () => go("pesticides"));
   return root;
 }
 
 const SCREENS = {
   welcome: screenWelcome, profile: screenProfile, home: screenHome,
-  weather: screenWeather, pesticides: screenPesticides, newfarmer: screenNewFarmer, land: screenLand, results: screenResults,
+  weather: screenWeather, pesticides: screenPesticides, newfarmer: screenNewFarmer, farmerid: screenFarmerId, land: screenLand, results: screenResults,
   scheme: screenScheme, skim: screenSkim, ask: screenAsk, review: screenReview,
   draft: screenDraft, fertiliser: screenFertiliser,
 };
@@ -1102,6 +1130,7 @@ async function loadRules() {
 }
 
 window.speechSynthesis?.getVoices(); // warm Chrome's lazy voice list
+setTtsEnabled(state.tts);
 // Know which STT engine is live before any screen can start listening — otherwise
 // a reload mid-flow could send the first answer to the browser instead of Wispr.
 Promise.all([loadRules(), checkServerStt()]).then(render);

@@ -12,7 +12,7 @@ const page = await openChrome({ port: 9339 });
 const { send, ev, $, text, stateOf, click, check, jsErrors, loadState } = page;
 
 const PROFILE_KEY = "khetvaani_profile_v1";
-const ALLOWED = ["name", "village", "district", "mobile", "has_farmer_id"];
+const ALLOWED = ["name", "village", "district", "mobile", "has_farmer_id", "farmer_id"];
 const profile = () => ev(`return JSON.parse(localStorage.getItem(${JSON.stringify(PROFILE_KEY)}))`);
 
 try {
@@ -21,7 +21,7 @@ try {
   await page.waitForScreen();
 
   // --- 13.1 badge --------------------------------------------------------
-  check("Welcome shows 'Speech engine: …' badge", /Speech engine|आवाज़ इंजन|आवाज इंजिन/.test(await text()));
+  check("'About this build' holds the speech-engine badge", /Speech engine|आवाज़ इंजन|आवाज इंजिन/.test(await ev(`return ${$("details.about-build")}.textContent`)));
   const provider = await ev(`return fetch('/api/stt-provider').then(r => r.json())`);
   check("GET /api/stt-provider names the provider", ["openai", "wispr"].includes(provider.provider));
 
@@ -37,7 +37,7 @@ try {
   await send("Page.reload");
   await page.waitForScreen();
   check("service worker controls the page after reload", await ev(`return !!navigator.serviceWorker.controller`));
-  const cached = await ev(`return caches.open('khetvaani-v3').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
+  const cached = await ev(`return caches.open('khetvaani-v4').then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))`);
   check("app shell + all rules files cached", ["/", "/js/app.js", "/rules/forms.json", "/rules/eligibility.json", "/assets/logo.webp"].every((p) => cached.includes(p)));
 
   // Offline: the whole app (with scheme data) still loads.
@@ -54,15 +54,21 @@ try {
   await ev(`localStorage.clear(); sessionStorage.clear()`);
   await send("Page.reload");
   await page.waitForScreen();
+  // P1: count every real speechSynthesis.speak() call from here on.
+  await ev(`const s = window.speechSynthesis; window.__speaks = 0; const o = s.speak.bind(s); s.speak = (u) => { window.__speaks++; return o(u); }`);
+  await click(".tts"); // Read aloud OFF before anything is asked
   await click('.lang-card[data-lang="en"]');
-  await click(".tts");
   for (const v of ["Ramesh Patil", "Shirpur", "Dhule", "9876543210"]) await page.answer(v);
   check("profile saved locally once Profile step is done", (await profile())?.answers?.name === "Ramesh Patil");
   check("first run: profile -> Home tiles (no Farmer ID question yet)", (await ev(`return document.querySelectorAll('.tile-btn').length`)) === 4 && !(await text()).includes("Farmer ID"));
   await click('.tile-btn[data-tile="schemes"]');
+  await click(".extra"); // no Farmer ID yet
   await click(".sample", 800);
   await click(".confirm");
-  await click('.fid[data-v="no"]');
+  await click(".home-btn");
+  await click('.tile-btn[data-tile="pesticides"]');
+  check("P1: Read aloud off -> nothing spoken through profile, phone, Farmer ID, land, results, pesticides", (await ev(`return window.__speaks`)) === 0);
+  await click(".back");
   const saved = await profile();
   check("saved profile has land + loan + farmer-ID answer", saved.plots.length === 2 && saved.loan_amount === 50000 && saved.answers.has_farmer_id === "no");
   check("saved profile holds only allowed fields (no Aadhaar/bank/IFSC/PAN)",
@@ -96,13 +102,16 @@ try {
   // --- 14.4 honest hackathon framing ---
   t = await text();
   check("footer: hackathon line + version", t.includes("Built for the Scaler × Wispr Flow Hackathon · Round 2") && /v0\.\d+/.test(t));
-  check("footer: engine badge + why-not-Wispr disclosure", t.includes("Speech engine:") && t.includes("didn't get one"));
+  await click("details.about-build summary");
+  t = await text();
+  check("'About this build' opens: engine badge + why-not-Wispr disclosure", t.includes("Speech engine:") && t.includes("didn't get one"));
 
   // --- 14.2 New Farmer tile ---
   await click('.tile-btn[data-tile="newfarmer"]');
   t = await text();
   check("New Farmer: Soil Health Card scheme + how to get it", t.includes("Soil Health Card Scheme") && t.includes("every 2 years") && t.includes("Krishi Vigyan Kendra"));
   check("New Farmer: 4 soil types", (await ev(`return document.querySelectorAll('.soil-list li').length`)) === 4 && t.includes("Black soil (regur)"));
+  check("P2: New Farmer: Farmer ID registration card with official link", t.includes("Register for your Farmer ID") && (await ev(`return !!document.querySelector('.farmer-id a[href="https://mhfr.agristack.gov.in"]')`)));
   check("New Farmer: honest 'cannot test soil' note + portal link", t.includes("cannot take or test a soil sample") && (await ev(`return !!document.querySelector('a[href="https://soilhealth.dac.gov.in"]')`)));
   await click(".back");
 
@@ -126,6 +135,11 @@ try {
   check("Weather: one rule-based advice -> rain, hold off spraying", (await ev(`return document.querySelectorAll('.banner.advice').length`)) === 1 && t.includes("hold off spraying"));
   await click(".go-pest");
   check("Weather advice links to the Pesticides tile", (await stateOf()).screen === "pesticides");
+  // The page was reloaded since the earlier counter was installed — install it again.
+  await ev(`const s = window.speechSynthesis; window.__speaks = 0; const o = s.speak.bind(s); s.speak = (u) => { window.__speaks++; return o(u); }`);
+  await click('.fert-card .fert');
+  await click(".listen", 600);
+  check("Listen with Read aloud off: stays silent and says how to turn it on", (await ev(`return window.__speaks`)) === 0 && (await ev(`return ${$("#toast")}.textContent`)).includes("Read aloud is off"));
   // Location denied -> saved village/district.
   await send("Browser.resetPermissions");
   await send("Emulation.setGeolocationOverride", {}); // position unavailable

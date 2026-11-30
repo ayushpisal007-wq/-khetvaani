@@ -23,13 +23,14 @@ try {
   await page.waitForScreen();
 
   check("welcome shows real logo", await ev(`return ${$(".hero-logo")}.naturalWidth > 0 && ${$(".emblem")}.naturalWidth > 0`));
-  check("speech-engine badge on Welcome", /Speech recognition|आवाज़ पहचान/.test(await text()) && (await ev(`return ${$(".stt-badge")}.dataset.engine`)) !== "");
+  check("engine badge + disclosure moved behind 'About this build' (not on screen)", (await ev(`return !!document.querySelector('details.about-build .stt-badge') && !document.querySelector('details.about-build').open`)));
   check("welcome offers 3 languages", (await ev(`return document.querySelectorAll('.lang-card').length`)) === 3);
   await click('.lang-card[data-lang="en"]');
   await click(".tts"); // Read aloud off
   check("Read aloud toggle off", (await stateOf()).tts === false);
   check("profile q1 1/4, no Next button", (await text()).includes("1/4") && !(await text()).includes("Next"));
 
+  let t0 = "";
   await answer("Ramesh Patil");
   check("auto-advanced to q2 after answer", (await text()).includes("2/4"));
   // Language switch mid-question keeps typed text and answers.
@@ -42,10 +43,17 @@ try {
   await answer("Dhule");
   await answer("12345", 600);
   check("mobile 12345 rejected, stays on 4/4", (await text()).includes("10 digits") && (await text()).includes("4/4"));
-  await answer("98765 43210");
+  await answer("nine eight double seven six five four three two one");
+  check("P0: spoken phone number in words ('double seven') accepted", (await stateOf()).answers.mobile === "9877654321");
   check("profile done -> Home with 4 tiles", (await ev(`return document.querySelectorAll('.tile-btn').length`)) === 4);
+  check("P1: Home tiles are a 2x2 grid", (await ev(`const r=[...document.querySelectorAll('.tile-btn')].map(b=>b.getBoundingClientRect()); return r[0].top===r[1].top && r[2].top===r[3].top && r[2].top>r[0].top && r[0].left===r[2].left`)));
   await click('.tile-btn[data-tile="schemes"]');
-  check("Funds & Schemes tile -> land question (no land yet)", (await text()).includes("how much land"));
+  t0 = await text();
+  check("P2: Funds & Schemes asks for Farmer ID first, with demo placeholder", t0.includes("Enter your Farmer ID to see your schemes") && (await ev(`return ${$(".answer")}.placeholder`)).includes("MH-2026-104829") && !/aadhaar/i.test(t0));
+  await answer("ab", 600);
+  check("Farmer ID: format check rejects junk", (await text()).includes("letters and numbers"));
+  await answer("mh-2026-104829");
+  check("Farmer ID stored once -> land question", (await stateOf()).answers.farmer_id === "MH-2026-104829" && (await text()).includes("how much land"));
 
   await click(".sample", 800);
   const s1 = await stateOf();
@@ -68,15 +76,9 @@ try {
   check("PMFBY 2% / 5%", t.includes("Soybean: 2%") && t.includes("Cotton: 5%"));
 
   // Maharashtra govt cards (forms.json -> govt_integration_maharashtra).
-  check("Farmer ID question above the schemes", t.indexOf("Farmer ID") > -1 && t.indexOf("Farmer ID") < t.indexOf("Kisan Credit Card"));
-  await click('.fid[data-v="no"]');
-  t = await text();
-  check("Farmer ID 'no' -> why + enrolment steps + official link + source",
-    t.includes("prerequisite for most state subsidies") && t.includes("AgriStack enrolment camp") &&
-    (await ev(`return !!document.querySelector('.fid-body a[href="https://mhfr.agristack.gov.in"]') && !!document.querySelector('.fid-body .source a')`)));
-  await click('.fid[data-v="yes"]');
-  t = await text();
-  check("Farmer ID 'yes' -> no enrolment steps", !t.includes("AgriStack enrolment camp") && (await stateOf()).answers.has_farmer_id === "yes");
+  check("Farmer ID shown as 'format checked only', never 'Verified'", t.includes("Farmer ID: MH-2026-104829 (format checked only)") && !/verified/i.test(t.replace("format checked only", "")));
+  check("ID given -> no 'missing Farmer ID' card", !t.includes("AgriStack enrolment camp"));
+  check("P2: fertiliser guide no longer on Funds & Schemes", !(await ev(`return !!document.querySelector('.fert-card')`)));
   check("MahaDBT card with use-for text + portal link", t.includes("spray pumps") && (await ev(`return !!document.querySelector('a[href="https://mahadbt.maharashtra.gov.in/login/login"]')`)));
   check("pesticide card no longer auto-appears on Results", !t.includes("written prescription"));
   // Pesticides now live behind their own Home tile, unchanged.
@@ -85,6 +87,7 @@ try {
   t = await text();
   check("Pesticides tile: explanation, carry-to, requirement note with farmer's details",
     t.includes("written prescription") && t.includes("Krishi Sevak") && t.includes("Note to carry") && (await ev(`return ${$(".note-box")}.innerText.includes("Ramesh Patil")`)));
+  check("P2: Pesticides tile has the fertiliser bags + cost + guide button", (await ev(`return [...document.querySelectorAll('.fert-card .tile b')].map(b=>b.textContent).join('/')`)) === "2/3/1.5" && t.includes("₹4,534") && (await ev(`return !!document.querySelector('.fert-card .fert')`)));
   check("no pesticide 'book' action anywhere", !/\bbook\b/i.test(await ev(`return [...document.querySelectorAll('button, a.primary')].map(b=>b.innerText).join(' ')`)));
   await click(".back");
   await click('.tile-btn[data-tile="schemes"]');
@@ -123,8 +126,8 @@ try {
   await click('.open[data-id="pm_kisan"]');
   await click(".startapp");
   check("2nd scheme reuses answers (PM-KISAN needs 2)", (await text()).includes("still need 2"));
-  await click(".back");
-  await click(".back");
+  await click(".home-btn");
+  await click('.tile-btn[data-tile="pesticides"]');
   await click(".fert");
   t = await text();
   check("fertiliser ₹4,534", t.includes("₹4,534"));
@@ -147,14 +150,16 @@ try {
   await answer("शिरपूर");
   await answer("धुळे");
   await answer("९८७६५४३२१०");
-  await click('.tile-btn[data-tile="schemes"]');
   check("Devanagari digits accepted for mobile", (await stateOf()).answers.mobile === "9876543210");
+  await click('.tile-btn[data-tile="schemes"]');
+  await click(".extra"); // "I don't have a Farmer ID yet"
   await click(".sample", 800);
   check("Marathi sample -> same plots", JSON.stringify((await stateOf()).plots) === JSON.stringify(s1.plots));
   await click(".confirm");
   t = await text();
   check("Marathi results: 3 eligible", (t.match(/तुम्ही पात्र आहात/g) || []).length === 3);
   check("Marathi crop labels", t.includes("कापूस"));
+  check("no Farmer ID -> 'missing Farmer ID' card with registration link", (await ev(`return !!document.querySelector('.farmer-id a[href="https://mhfr.agristack.gov.in"]')`)));
 
   // Same golden sentence in Hindi through the UI.
   const marathiState = await stateOf();
@@ -163,8 +168,10 @@ try {
   await answer("रमेश पाटिल");
   await answer("शिरपुर");
   await answer("धुले");
-  await answer("9876543210");
+  await answer("नौ आठ सात छह पांच चार तीन दो एक शून्य");
+  check("P0: Hindi number words for mobile accepted", (await stateOf()).answers.mobile === "9876543210");
   await click('.tile-btn[data-tile="schemes"]');
+  await answer("MH-2026-104829");
   await click(".sample", 800);
   check("Hindi sample -> same plots", JSON.stringify((await stateOf()).plots) === JSON.stringify(s1.plots));
   await click(".confirm");
@@ -201,10 +208,10 @@ try {
   await click(".readback");
   check("Read it back respects Read aloud off", (await ev(`return !${$("#toast")}.hidden`)));
   // Phase 9 check: each screen re-renders in all three languages with different text.
-  for (const screen of ["profile", "home", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "weather"]) {
+  for (const screen of ["profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "weather"]) {
     const seen = [];
     for (const lang of ["en", "hi", "mr"]) {
-      await ev(`const s=JSON.parse(sessionStorage.getItem('khetvaani_state')); Object.assign(s,{lang:${JSON.stringify(lang)},screen:${JSON.stringify(screen)},scheme:'kcc'}); if (${JSON.stringify(screen)}==='profile') s.answers={}; sessionStorage.setItem('khetvaani_state',JSON.stringify(s)); location.reload()`).catch(() => {});
+      await ev(`const s=JSON.parse(sessionStorage.getItem('khetvaani_state')); Object.assign(s,{lang:${JSON.stringify(lang)},screen:${JSON.stringify(screen)},scheme:'kcc'}); s.answers.farmer_id = s.answers.farmer_id || 'MH-1'; if (${JSON.stringify(screen)}==='profile') s.answers={}; sessionStorage.setItem('khetvaani_state',JSON.stringify(s)); location.reload()`).catch(() => {});
       await page.waitForScreen();
       seen.push(await ev(`return document.querySelector('.screen:not(.header-wrap)').innerText`));
     }

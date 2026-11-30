@@ -302,8 +302,8 @@
         "hi": "2025 से महाराष्ट्र में अधिकांश राज्य सब्सिडी और लाभों — जिसमें सब्सिडी वाली खाद भी शामिल है — के लिए डिजिटल शेतकरी आयडी अनिवार्य की जा रही है। जिनके पास यह नहीं है उन्हें पात्र होने पर भी लाभ से वंचित किया जा सकता है।"
       },
       "question": {
-        "en": "Do you already have your Farmer ID?",
-        "hi": "क्या आपके पास पहले से शेतकरी आयडी है?"
+        "en": "Enter your Farmer ID to see your schemes",
+        "hi": "अपनी योजनाएं देखने के लिए अपना शेतकरी आयडी (Farmer ID) दर्ज करें"
       },
       "if_no_next_steps": {
         "en": [
@@ -320,6 +320,10 @@
       "source": {
         "title": "Free Press Journal — Maharashtra Farmer ID for subsidised fertiliser (AgriStack)",
         "url": "https://www.freepressjournal.in/mumbai/maharashtra-to-implement-farmer-id-system-for-subsidised-fertiliser-distribution-under-agristack-initiative"
+      },
+      "demo_example_placeholder": {
+        "en": "e.g. MH-2026-104829 (demo — any value works)",
+        "hi": "जैसे MH-2026-104829 (डेमो — कोई भी मान चलेगा)"
       }
     },
     "pesticide_prescription": {

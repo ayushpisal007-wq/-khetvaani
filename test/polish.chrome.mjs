@@ -14,7 +14,7 @@ const page = await openChrome({ port: 9335 });
 const { send, ev, check, loadState } = page;
 
 const PLOTS = [{ area_acres: 2, crop: "soybean", tenure: "own" }, { area_acres: 1, crop: "cotton", tenure: "rented" }];
-const ANSWERS = { name: "Ramesh Patil", village: "Shirpur", district: "Dhule", mobile: "9876543210", father_husband_name: "S", age: "45", survey_gat_numbers: "1", bank_and_branch: "SBI", kcc_loan_elsewhere: "no" };
+const ANSWERS = { farmer_id: "MH-2026-104829", name: "Ramesh Patil", village: "Shirpur", district: "Dhule", mobile: "9876543210", father_husband_name: "S", age: "45", survey_gat_numbers: "1", bank_and_branch: "SBI", kcc_loan_elsewhere: "no" };
 const stateFor = (screen, lang) => ({ lang, tts: false, screen, scheme: "kcc", askTotal: 0, draft: {}, plots: PLOTS, loan_amount: 50000, moneylender: true, landText: "", answers: screen === "profile" ? {} : ANSWERS });
 
 // Runs in the page: returns a list of problems on the current screen.
@@ -56,7 +56,7 @@ try {
   await send("Page.navigate", { url: BASE });
   await sleep(1200);
 
-  const screens = ["welcome", "profile", "home", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "weather"];
+  const screens = ["welcome", "profile", "home", "farmerid", "land", "results", "scheme", "skim", "review", "draft", "fertiliser", "pesticides", "newfarmer", "weather"];
   for (const width of [360, 480]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 760, deviceScaleFactor: 2, mobile: true });
   for (const lang of ["en", "hi", "mr"]) {

@@ -15,17 +15,20 @@ their behalf.
 
 **Speech engine, honestly:** our team asked for a Wispr Flow API key and
 didn't get one, so speech runs on OpenAI. The app is provider-agnostic —
-`STT_PROVIDER=wispr` switches it to Wispr Flow with no code change — and it
-shows the live engine on screen.
+`STT_PROVIDER=wispr` switches it to Wispr Flow with no code change — and the
+live engine is shown under "ⓘ About this build" in the app footer. OpenAI
+runs `whisper-1`, which follows the selected language strictly
+(gpt-4o-mini-transcribe ignored it on short answers like a name).
 
 ## What it does
 
 Home has four tiles: **Weather** (live forecast + one rule-based spray
-advice), **Funds & Schemes** (the core voice flow: land → eligibility →
-application draft → fertiliser guide), **Pesticides** (Maharashtra's
-prescription rule and a note to carry — no fake booking), and **New Farmer**
-(the free Soil Health Card scheme and soil types — KhetVaani can't test soil
-itself and says so).
+advice), **Funds & Schemes** (Farmer ID asked once — format check only —
+then the core voice flow: land → eligibility → application draft),
+**Pesticides** (fertiliser bags + cost + guide, and Maharashtra's prescription
+rule with a note to carry — no fake booking), and **New Farmer** (Farmer ID
+registration, the free Soil Health Card scheme and soil types — KhetVaani
+can't test soil itself and says so).
 
 Full product spec: `KhetVaani_Product_Requirements_Document.pdf`; build
 plan and status per phase: **`PHASES.md`**.

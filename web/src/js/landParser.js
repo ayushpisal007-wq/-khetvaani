@@ -26,7 +26,7 @@ function normalizeDigits(text, keywords) {
  * digits before parsing. Whole words only — "एक" never matches inside
  * "एकर" — and the longest phrase wins ("two and a half" before "two").
  */
-function normalizeNumberWords(text, keywords) {
+export function normalizeNumberWords(text, keywords) {
   const map = keywords.number_words || {};
   const words = Object.keys(map).filter((w) => !w.startsWith("_")).sort((a, b) => b.length - a.length);
   if (!words.length) return text;

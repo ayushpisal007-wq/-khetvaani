@@ -42,7 +42,9 @@ from fastapi.staticfiles import StaticFiles
 
 WISPR_ENDPOINT = "https://platform-api.wisprflow.ai/api/v1/dash/api"
 OPENAI_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions"
-OPENAI_MODEL = os.environ.get("OPENAI_STT_MODEL", "gpt-4o-mini-transcribe")
+# whisper-1 honours the `language` hint strictly; gpt-4o-mini-transcribe ignored it on short
+# clips in testing (a spoken "Ayush" came back as "Ayuş" with language=en/hi/mr alike).
+OPENAI_MODEL = os.environ.get("OPENAI_STT_MODEL", "whisper-1")
 DEFAULT_MAX_AUDIO_SECONDS = 70  # PRD: "one long utterance" for land capture; generous headroom over that
 
 log = logging.getLogger("uvicorn.error")

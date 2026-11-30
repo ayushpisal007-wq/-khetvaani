@@ -320,3 +320,18 @@ extending the data files.
 > - 14.4 Footer: hackathon line, version, engine badge, why-not-Wispr line;
 >   README opens with the problem statement. **Team name still needed.**
 
+## Post-launch fixes (from real-device testing)
+
+> - P0 phone step stalled on spoken numbers -> `spokenDigits()` reads digits,
+>   Devanagari digits and number words incl. "double seven" (en/hi/mr).
+> - P0 wrong script -> STT model `whisper-1` (honours `language`); the
+>   frontend logs the lang it sends, the server logs the lang it got.
+> - P1 Read aloud enforced centrally in `voice.js` (`setTtsEnabled`); test
+>   counts speechSynthesis.speak() calls = 0 through a full flow with it off.
+> - P1 Home is a true 2x2 grid (`.home-grid`; `.tiles` was shared with the
+>   3-column fertiliser tiles). Engine disclosure moved to "ⓘ About this build".
+> - P2 Funds & Schemes = schemes + Farmer-ID-missing + MahaDBT, behind a
+>   one-time Farmer ID question (format check only, never Aadhaar);
+>   Pesticides = fertiliser bags/cost/guide + prescription card; New Farmer
+>   gains a Farmer ID registration card.
+
